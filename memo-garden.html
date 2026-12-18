@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MemoGarden — Benjamin Wild</title>
+  <meta name="description" content="MemoGarden — a collaborative, real-time digital pinboard and noticeboard platform, built by Benjamin Wild.">
+  <link rel="canonical" href="https://benjaminwild.co.uk/memo-garden.html">
+  <meta name="theme-color" content="#0e0f13" id="meta-theme-color">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="preload" as="font" href="/assets/kathiega.woff2" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/styles.css">
+  <script>(function(){var f=new URLSearchParams(location.search).get("theme");document.documentElement.dataset.theme=f==="light"||f==="dark"?f:localStorage.getItem("theme")||(window.matchMedia&&window.matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");})();</script>
+  <script src="/script.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <nav class="nav container" aria-label="Main">
+      <a class="nav-brand" href="/">Benjamin Wild</a>
+      <div class="nav-right">
+        <ul class="nav-links">
+          <li><a href="/#projects">Projects</a></li>
+          <li><a href="/#about">About</a></li>
+          <li><a href="/#contact">Contact</a></li>
+        </ul>
+        <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Switch to light mode">
+          <i class="bi bi-sun" aria-hidden="true"></i>
+          <i class="bi bi-moon" aria-hidden="true"></i>
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="section container project-page" aria-labelledby="page-heading">
+      <a class="back-link" href="/#projects"><i class="bi bi-arrow-left" aria-hidden="true"></i> All projects</a>
+      <h1 id="page-heading">MemoGarden</h1>
+      <img class="project-hero" src="assets/memo-garden.jpg" alt="MemoGarden placeholder artwork — sticky notes pinned to a board" width="1200" height="750">
+      <p class="lead">A collaborative, real-time digital pinboard and noticeboard — like a shared corkboard for the web. <em>In active development.</em></p>
+      <p>Create boards filled with draggable sticky notes, images and widgets — weather, plant-care reminders, shopping lists and more via an extensible widget registry. Boards update live for everyone viewing them, can be private, shared or public, and there's a "public garden" feed plus profiles and following for discovering other people's boards.</p>
+      <ul class="project-tags">
+        <li>React</li><li>TypeScript</li><li>Vite</li><li>Tailwind CSS</li><li>Supabase</li><li>shadcn/ui</li>
+      </ul>
+      <div class="project-links">
+        <a href="https://github.com/itsemtuk/memo-garden-verse" target="_blank" rel="noopener"><i class="bi bi-github" aria-hidden="true"></i> View on GitHub</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>&copy; <span id="year">2025</span> Benjamin Wild</p>
+    </div>
+  </footer>
+</body>
+</html>

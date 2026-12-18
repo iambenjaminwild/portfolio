@@ -7,7 +7,8 @@
     "image": "assets/uq.jpg",
     "srcset": "assets/uq-600.jpg 600w, assets/uq.jpg 1200w",
     "github": "https://github.com/iambenjaminwild/uq",
-    "live": "https://play.benjaminwild.co.uk"
+    "live": "https://iambenjaminwild.github.io/uq/",
+    "page": "uq.html"
   },
   {
     "title": "MemoGarden",
@@ -17,6 +18,7 @@
     "image": "assets/memo-garden.jpg",
     "srcset": "assets/memo-garden-600.jpg 600w, assets/memo-garden.jpg 1200w",
     "github": "https://github.com/itsemtuk/memo-garden-verse",
-    "live": null
+    "live": null,
+    "page": "memo-garden.html"
   }
 ]

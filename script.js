@@ -1,16 +1,118 @@
 (function () {
   "use strict";
 
+  var root = document.documentElement;
+
+  /* ---------- deferred icon stylesheet (non-blocking) ---------- */
+
+  var iconCss = document.createElement("link");
+  iconCss.rel = "stylesheet";
+  iconCss.href = "https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css";
+  document.head.appendChild(iconCss);
+
+  /* ---------- theme ---------- */
+
+  var toggle = document.getElementById("theme-toggle");
+  var metaTheme = document.getElementById("meta-theme-color");
+  var THEME_COLORS = { dark: "#0e0f13", light: "#f4f5f8" };
+
+  function applyTheme(t) {
+    root.dataset.theme = t;
+    if (metaTheme) metaTheme.setAttribute("content", THEME_COLORS[t] || THEME_COLORS.dark);
+    if (toggle) toggle.setAttribute("aria-label", t === "dark" ? "Switch to light mode" : "Switch to dark mode");
+    renderTurnstile();
+  }
+
+  if (toggle) {
+    toggle.addEventListener("click", function () {
+      var next = root.dataset.theme === "light" ? "dark" : "light";
+      try { localStorage.setItem("theme", next); } catch (e) {}
+      applyTheme(next);
+    });
+  }
+
+  /* ---------- Turnstile (explicit render so it follows the theme) ---------- */
+
+  var tsWidgetId = null;
+
+  function renderTurnstile() {
+    var el = document.getElementById("turnstile-widget");
+    if (!el || !window.turnstile) return;
+    if (tsWidgetId !== null) {
+      try { window.turnstile.remove(tsWidgetId); } catch (e) {}
+      tsWidgetId = null;
+    }
+    tsWidgetId = window.turnstile.render(el, {
+      sitekey: el.dataset.sitekey || "1x00000000000000000000AA",
+      theme: root.dataset.theme === "light" ? "light" : "dark",
+    });
+  }
+
+  window.onTurnstileLoad = renderTurnstile;
+
+  /* ---------- year ---------- */
+
   var yearEl = document.getElementById("year");
   if (yearEl) yearEl.textContent = String(new Date().getFullYear());
+
+  /* ---------- TechText hero ---------- */
+
+  function initHeroText() {
+    if (typeof initTechText !== "function") return;
+    document.querySelectorAll(".tech-text").forEach(function (el) {
+      initTechText(el, {
+        text: el.dataset.text || "",
+        fontWeight: 700,
+        fontSize: 120,
+        letterSpacing: -0.03,
+        align: "left",
+        color: "currentColor",
+        accentColor: "#6c8cff",
+        reach: 220,
+        softness: 0.7,
+        dashLength: 4,
+        dashGap: 2,
+        strokeWidth: 1.5,
+        lineStyle: "dashed",
+        reveal: "letter",
+        specks: 12,
+        selection: true,
+        labels: true,
+        clickKick: true,
+        draggable: true,
+        sweep: true,
+        bounce: 0.4,
+        speed: 1,
+        intro: "none",
+        guides: false,
+      });
+    });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initHeroText);
+  } else {
+    initHeroText();
+  }
+
+  /* ---------- projects: expanding tiles ---------- */
 
   var grid = document.getElementById("project-grid");
   var filters = document.getElementById("project-filters");
 
-  function cardEl(p, first) {
-    var card = document.createElement("article");
-    card.className = "project-card";
-    card.dataset.category = p.category || "";
+  function tileEl(p, i) {
+    var tile = document.createElement("div");
+    tile.className = "project-tile";
+    tile.dataset.category = p.category || "";
+
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "project-tile-btn";
+    btn.setAttribute("aria-expanded", "false");
+    btn.setAttribute("aria-label", p.title + " — show details");
+
+    var media = document.createElement("span");
+    media.className = "tile-media";
 
     var img = document.createElement("img");
     img.src = p.image;
@@ -21,17 +123,25 @@
     img.alt = p.title + " screenshot";
     img.width = 1200;
     img.height = 750;
-    if (first) {
-      img.loading = "eager";
-      img.fetchPriority = "high";
-    } else {
-      img.loading = "lazy";
-    }
+    img.loading = i === 0 ? "eager" : "lazy";
+    if (i === 0) img.fetchPriority = "high";
     img.decoding = "async";
-    card.appendChild(img);
+    media.appendChild(img);
+
+    var cap = document.createElement("span");
+    cap.className = "tile-caption";
+    cap.textContent = p.title;
+    media.appendChild(cap);
+
+    btn.appendChild(media);
+    tile.appendChild(btn);
+
+    var info = document.createElement("div");
+    info.className = "tile-info";
+    info.hidden = true;
 
     var body = document.createElement("div");
-    body.className = "project-body";
+    body.className = "tile-info-body";
 
     var h3 = document.createElement("h3");
     h3.textContent = p.title;
@@ -72,8 +182,24 @@
     }
     body.appendChild(links);
 
-    card.appendChild(body);
-    return card;
+    if (p.page) {
+      var more = document.createElement("a");
+      more.className = "btn btn-primary btn-sm";
+      more.href = p.page;
+      more.innerHTML = 'Read more<span class="sr-only"> about ' + p.title + '</span>';
+      body.appendChild(more);
+    }
+
+    info.appendChild(body);
+    tile.appendChild(info);
+
+    btn.addEventListener("click", function () {
+      var open = tile.classList.toggle("expanded");
+      btn.setAttribute("aria-expanded", open ? "true" : "false");
+      info.hidden = !open;
+    });
+
+    return tile;
   }
 
   function buildFilters(categories, cards) {
@@ -105,7 +231,7 @@
         var cats = [];
         var cards = projects.map(function (p, i) {
           if (p.category && cats.indexOf(p.category) === -1) cats.push(p.category);
-          var c = cardEl(p, i === 0);
+          var c = tileEl(p, i);
           grid.appendChild(c);
           return c;
         });
@@ -119,6 +245,8 @@
           '<a href="https://github.com/itsemtuk/memo-garden-verse">MemoGarden</a></p>';
       });
   }
+
+  /* ---------- contact form ---------- */
 
   var form = document.getElementById("contact-form");
   var status = document.getElementById("form-status");
@@ -149,7 +277,7 @@
         })
         .finally(function () {
           btn.disabled = false;
-          if (window.turnstile) window.turnstile.reset();
+          if (window.turnstile && tsWidgetId !== null) window.turnstile.reset(tsWidgetId);
         });
     });
   }
