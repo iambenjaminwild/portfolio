@@ -334,16 +334,6 @@
     });
   }
 
-  /* ---------- auto-hiding header (invisible at page top) ---------- */
-
-  document.body.classList.add("header-auto");
-
-  function onScroll() {
-    document.body.classList.toggle("scrolled", window.scrollY > 48);
-  }
-  window.addEventListener("scroll", onScroll, { passive: true });
-  onScroll();
-
   /* ---------- page transitions ---------- */
 
   if (!reduceMotion) {
