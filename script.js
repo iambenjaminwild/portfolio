@@ -57,7 +57,7 @@
     if (p.github) {
       var gh = document.createElement("a");
       gh.href = p.github;
-      gh.textContent = "View on GitHub";
+      gh.innerHTML = '<i class="bi bi-github" aria-hidden="true"></i> View on GitHub';
       gh.target = "_blank";
       gh.rel = "noopener";
       links.appendChild(gh);
@@ -65,7 +65,7 @@
     if (p.live) {
       var lv = document.createElement("a");
       lv.href = p.live;
-      lv.textContent = "Live site";
+      lv.innerHTML = '<i class="bi bi-box-arrow-up-right" aria-hidden="true"></i> Live site';
       lv.target = "_blank";
       lv.rel = "noopener";
       links.appendChild(lv);
