@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Benjamin Wild — Marketing, Brand &amp; Graphic Design</title>
+  <meta name="description" content="Benjamin Wild — Marketing Executive and freelance graphic &amp; web designer in the UK, building practical software, brands and print.">
+  <link rel="canonical" href="https://benjaminwild.co.uk/">
+  <meta name="theme-color" content="#0e0f13">
+
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://benjaminwild.co.uk/">
+  <meta property="og:title" content="Benjamin Wild — Marketing, Brand &amp; Graphic Design">
+  <meta property="og:description" content="Marketing Executive and freelance graphic &amp; web designer building practical software, brands and print.">
+  <meta property="og:image" content="https://benjaminwild.co.uk/assets/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:locale" content="en_GB">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Benjamin Wild — Marketing, Brand &amp; Graphic Design">
+  <meta name="twitter:description" content="Marketing Executive and freelance graphic &amp; web designer building practical software, brands and print.">
+  <meta name="twitter:image" content="https://benjaminwild.co.uk/assets/og-image.png">
+
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preload" as="image" href="/assets/uq-600.jpg" imagesrcset="/assets/uq-600.jpg 600w, /assets/uq.jpg 1200w" imagesizes="(min-width: 640px) 550px, 92vw" fetchpriority="high">
+  <link rel="stylesheet" href="/styles.css">
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+  <script src="/script.js" defer></script>
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    "name": "Benjamin Wild",
+    "jobTitle": "Marketing Executive",
+    "url": "https://benjaminwild.co.uk/",
+    "address": { "@type": "PostalAddress", "addressLocality": "Clay Cross", "addressCountry": "GB" },
+    "sameAs": [
+      "https://www.linkedin.com/in/iambenjaminwild/",
+      "https://github.com/iambenjaminwild",
+      "https://github.com/itsemtuk"
+    ]
+  }
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <nav class="nav container" aria-label="Main">
+      <a class="nav-brand" href="#top">Benjamin Wild</a>
+      <ul class="nav-links">
+        <li><a href="#projects">Projects</a></li>
+        <li><a href="#about">About</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="hero container" id="top" aria-labelledby="hero-heading">
+      <h1 id="hero-heading">Marketing, brand &amp; graphic design.</h1>
+      <p class="hero-sub">Marketing Executive at Resolute DTF — freelance designer and builder of practical software.</p>
+      <a class="btn btn-primary" href="#contact">Get in touch</a>
+    </section>
+
+    <section class="section container" id="projects" aria-labelledby="projects-heading">
+      <h2 id="projects-heading">Projects</h2>
+      <div id="project-filters" class="project-filters" hidden></div>
+      <div id="project-grid" class="project-grid"></div>
+      <noscript>
+        <ul class="noscript-projects">
+          <li><a href="https://github.com/iambenjaminwild/uq">UltraQueue on GitHub</a></li>
+          <li><a href="https://github.com/itsemtuk/memo-garden-verse">MemoGarden on GitHub</a></li>
+        </ul>
+      </noscript>
+    </section>
+
+    <section class="section container" id="about" aria-labelledby="about-heading">
+      <h2 id="about-heading">About me</h2>
+      <p>I&rsquo;m a Marketing Executive at Resolute DTF and have freelanced in graphic and web design since 2018. Day to day I work across DTF and UV DTF print, brand and artwork — and on the side I build the software I wish existed: self-hosted infrastructure, automation and practical tools that solve real business problems.</p>
+      <a class="btn btn-outline" href="https://www.linkedin.com/in/iambenjaminwild/" target="_blank" rel="noopener me">Connect on LinkedIn</a>
+    </section>
+
+    <section class="section container" id="contact" aria-labelledby="contact-heading">
+      <h2 id="contact-heading">Contact</h2>
+      <form id="contact-form" class="contact-form" action="/api/contact" method="post" novalidate>
+        <div class="field">
+          <label for="cf-name">Name</label>
+          <input id="cf-name" name="name" type="text" autocomplete="name" maxlength="100" required>
+        </div>
+        <div class="field">
+          <label for="cf-email">Email</label>
+          <input id="cf-email" name="email" type="email" autocomplete="email" maxlength="200" required>
+        </div>
+        <div class="field">
+          <label for="cf-message">Message</label>
+          <textarea id="cf-message" name="message" rows="6" maxlength="5000" required></textarea>
+        </div>
+        <div class="hp-field" aria-hidden="true">
+          <label for="cf-website">Website</label>
+          <input id="cf-website" name="website" type="text" tabindex="-1" autocomplete="off">
+        </div>
+        <div class="cf-turnstile" data-sitekey="1x00000000000000000000AA" data-theme="dark"></div>
+        <button class="btn btn-primary" type="submit">Send message</button>
+        <p id="form-status" class="form-status" role="status" aria-live="polite"></p>
+      </form>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>&copy; <span id="year">2025</span> Benjamin Wild</p>
+    </div>
+  </footer>
+</body>
+</html>

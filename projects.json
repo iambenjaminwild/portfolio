@@ -1,0 +1,22 @@
+[
+  {
+    "title": "UltraQueue",
+    "category": "Software",
+    "description": "Self-hosted, mobile-first karaoke companion for UltraStar Deluxe — browse your library and run the party queue from everyone's phones.",
+    "tags": ["React", "TypeScript", "Node.js", "Socket.IO", "Docker", "PWA"],
+    "image": "assets/uq.jpg",
+    "srcset": "assets/uq-600.jpg 600w, assets/uq.jpg 1200w",
+    "github": "https://github.com/iambenjaminwild/uq",
+    "live": "https://play.benjaminwild.co.uk"
+  },
+  {
+    "title": "MemoGarden",
+    "category": "Software",
+    "description": "Collaborative real-time digital pinboard — drag, drop and organise notes, images and widgets on shareable boards.",
+    "tags": ["React", "TypeScript", "Vite", "Tailwind CSS", "Supabase"],
+    "image": "assets/memo-garden.jpg",
+    "srcset": "assets/memo-garden-600.jpg 600w, assets/memo-garden.jpg 1200w",
+    "github": "https://github.com/itsemtuk/memo-garden-verse",
+    "live": null
+  }
+]
