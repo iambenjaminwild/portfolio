@@ -14,12 +14,17 @@
 
   var toggle = document.getElementById("theme-toggle");
   var metaTheme = document.getElementById("meta-theme-color");
-  var THEME_COLORS = { dark: "#0e0f13", light: "#f4f5f8" };
+  var THEME_COLORS = { dark: "#0c1220", light: "#f2f8fd" };
+
+  function accentCss() {
+    return getComputedStyle(root).getPropertyValue("--accent").trim() || "#38bdf8";
+  }
 
   function applyTheme(t) {
     root.dataset.theme = t;
     if (metaTheme) metaTheme.setAttribute("content", THEME_COLORS[t] || THEME_COLORS.dark);
     if (toggle) toggle.setAttribute("aria-label", t === "dark" ? "Switch to light mode" : "Switch to dark mode");
+    heroSettings.forEach(function (s) { s.accentColor = accentCss(); });
     renderTurnstile();
   }
 
@@ -57,17 +62,19 @@
 
   /* ---------- TechText hero ---------- */
 
+  var heroSettings = [];
+
   function initHeroText() {
     if (typeof initTechText !== "function") return;
     document.querySelectorAll(".tech-text").forEach(function (el) {
-      initTechText(el, {
+      var s = {
         text: el.dataset.text || "",
         fontWeight: 700,
         fontSize: 120,
         letterSpacing: -0.03,
         align: "left",
         color: "currentColor",
-        accentColor: "#6c8cff",
+        accentColor: accentCss(),
         reach: 220,
         softness: 0.7,
         dashLength: 4,
@@ -85,7 +92,9 @@
         speed: 1,
         intro: "none",
         guides: false,
-      });
+      };
+      heroSettings.push(s);
+      initTechText(el, s);
     });
   }
 
@@ -138,7 +147,6 @@
 
     var info = document.createElement("div");
     info.className = "tile-info";
-    info.hidden = true;
 
     var body = document.createElement("div");
     body.className = "tile-info-body";
@@ -193,14 +201,58 @@
     info.appendChild(body);
     tile.appendChild(info);
 
+    var closeBtn = document.createElement("button");
+    closeBtn.type = "button";
+    closeBtn.className = "tile-close";
+    closeBtn.setAttribute("aria-label", "Close " + p.title + " details");
+    closeBtn.innerHTML = '<i class="bi bi-x-lg" aria-hidden="true"></i>';
+    closeBtn.addEventListener("click", function () { setTileOpen(tile, false); });
+    tile.appendChild(closeBtn);
+
     btn.addEventListener("click", function () {
-      var open = tile.classList.toggle("expanded");
-      btn.setAttribute("aria-expanded", open ? "true" : "false");
-      info.hidden = !open;
+      setTileOpen(tile, !tile.classList.contains("expanded"));
     });
 
     return tile;
   }
+
+  var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function setTileOpen(tile, open) {
+    var btn = tile.querySelector(".project-tile-btn");
+    if (reduceMotion || !grid) {
+      tile.classList.toggle("expanded", open);
+      if (btn) btn.setAttribute("aria-expanded", open ? "true" : "false");
+      return;
+    }
+    var tiles = Array.prototype.slice.call(grid.querySelectorAll(".project-tile"));
+    var first = tiles.map(function (t) { return t.getBoundingClientRect(); });
+    tile.classList.toggle("expanded", open);
+    if (btn) btn.setAttribute("aria-expanded", open ? "true" : "false");
+    tiles.forEach(function (t, i) {
+      var f = first[i];
+      var l = t.getBoundingClientRect();
+      var dx = f.left - l.left;
+      var dy = f.top - l.top;
+      var sx = f.width > 0 && l.width > 0 ? f.width / l.width : 1;
+      var sy = f.height > 0 && l.height > 0 ? f.height / l.height : 1;
+      if (!dx && !dy && Math.abs(sx - 1) < 0.01 && Math.abs(sy - 1) < 0.01) return;
+      t.style.transformOrigin = "top left";
+      t.animate(
+        [
+          { transform: "translate(" + dx + "px," + dy + "px) scale(" + sx + "," + sy + ")" },
+          { transform: "none" },
+        ],
+        { duration: 400, easing: "cubic-bezier(0.2, 0.8, 0.2, 1)" }
+      );
+    });
+  }
+
+  document.addEventListener("keydown", function (e) {
+    if (e.key !== "Escape" || !grid) return;
+    var openTile = grid.querySelector(".project-tile.expanded");
+    if (openTile) setTileOpen(openTile, false);
+  });
 
   function buildFilters(categories, cards) {
     if (categories.length < 2) return;
@@ -279,6 +331,36 @@
           btn.disabled = false;
           if (window.turnstile && tsWidgetId !== null) window.turnstile.reset(tsWidgetId);
         });
+    });
+  }
+
+  /* ---------- auto-hiding header (invisible at page top) ---------- */
+
+  document.body.classList.add("header-auto");
+
+  function onScroll() {
+    document.body.classList.toggle("scrolled", window.scrollY > 48);
+  }
+  window.addEventListener("scroll", onScroll, { passive: true });
+  onScroll();
+
+  /* ---------- page transitions ---------- */
+
+  if (!reduceMotion) {
+    document.addEventListener("click", function (e) {
+      var a = e.target.closest && e.target.closest("a[href]");
+      if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      if (a.target === "_blank" || a.hasAttribute("download")) return;
+      var url;
+      try { url = new URL(a.href, location.href); } catch (err) { return; }
+      if (url.origin !== location.origin || url.pathname === location.pathname) return;
+      e.preventDefault();
+      document.body.classList.add("page-leave");
+      setTimeout(function () { location.href = a.href; }, 190);
+    });
+
+    window.addEventListener("pageshow", function (e) {
+      if (e.persisted) document.body.classList.remove("page-leave");
     });
   }
 })();
