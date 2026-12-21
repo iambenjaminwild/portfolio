@@ -115,7 +115,8 @@
     fetch("/api/cms").then(function (r) { return r.json(); }).then(function (data) {
       state.data = data;
       renderTabs();
-      selectTab("site");
+      var want = new URLSearchParams(location.search).get("tab");
+      selectTab(SECTIONS[want] ? want : "site");
     }).catch(function () { note("Could not load content.", "error"); });
   }
 
@@ -143,6 +144,10 @@
   function selectTab(tab) {
     state.tab = tab;
     state.sel = null;
+    var sel = new URLSearchParams(location.search).get("sel");
+    if (sel !== null && !isNaN(Number(sel)) && items() && items()[Number(sel)]) {
+      state.sel = Number(sel);
+    }
     renderTabs();
     renderList();
     renderForm();
@@ -218,6 +223,7 @@
     form.innerHTML = "";
     var sec = SECTIONS[state.tab];
     $("delete-btn").hidden = true;
+    $("new-btn").hidden = !!sec.single;
 
     if (sec.single) {
       var obj = state.data[state.tab] || {};
@@ -231,7 +237,7 @@
       return;
     }
     if (state.sel === null) {
-      form.innerHTML = '<p class="muted">Select an item on the left, or create a new one.</p>';
+      form.innerHTML = '<p class="muted">Select an item, or create a new one.</p>';
       return;
     }
     var it = items()[state.sel] || {};
@@ -307,12 +313,16 @@
 
   $("delete-btn").addEventListener("click", function () {
     var sec = SECTIONS[state.tab];
-    if (state.sel === null || sec.single) return;
+    if (state.sel === null || state.sel === "extras" || sec.single) return;
     var arr = items().slice();
     arr.splice(state.sel, 1);
     var data = state.data[state.tab];
-    if (sec.object) data = Object.assign({}, data, (data[sec.object] = arr, {}));
-    else data = arr;
+    if (sec.object) {
+      data = Object.assign({}, data);
+      data[sec.object] = arr;
+    } else {
+      data = arr;
+    }
     state.data[state.tab] = data;
     fetch("/api/cms", {
       method: "PUT",

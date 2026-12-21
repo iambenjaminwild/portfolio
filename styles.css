@@ -36,6 +36,8 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 
+[hidden] { display: none !important; }
+
 html { scroll-behavior: smooth; }
 
 @media (prefers-reduced-motion: reduce) {
@@ -698,6 +700,14 @@ button.btn[disabled] { opacity: 0.6; cursor: not-allowed; transform: none; }
   gap: 0.85rem;
 }
 
+@media (max-width: 480px) {
+  .hero-actions .btn,
+  .exp-actions .btn {
+    flex: 1 1 100%;
+    justify-content: center;
+  }
+}
+
 .availability {
   display: inline-flex;
   align-items: center;
@@ -975,6 +985,40 @@ button.btn[disabled] { opacity: 0.6; cursor: not-allowed; transform: none; }
   gap: 0.4rem;
   max-height: 32rem;
   overflow-y: auto;
+}
+
+@media (max-width: 719px) {
+  .admin-list {
+    flex-direction: row;
+    overflow-x: auto;
+    overflow-y: hidden;
+    max-height: none;
+    padding-bottom: 0.25rem;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .admin-list::-webkit-scrollbar { display: none; }
+  .admin-item { flex-shrink: 0; max-width: 12rem; }
+
+  .admin-form-actions {
+    position: sticky;
+    bottom: 0;
+    padding-block: 0.7rem;
+    background: color-mix(in srgb, var(--bg) 88%, transparent);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    margin-inline: -0.25rem;
+    padding-inline: 0.25rem;
+    z-index: 10;
+  }
+  .admin-tabs {
+    overflow-x: auto;
+    scrollbar-width: none;
+    flex-wrap: nowrap;
+    -webkit-overflow-scrolling: touch;
+  }
+  .admin-tabs::-webkit-scrollbar { display: none; }
+  .admin-tabs .filter-btn { flex-shrink: 0; white-space: nowrap; }
 }
 
 .admin-item {
