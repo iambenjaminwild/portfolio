@@ -1,0 +1,28 @@
+{
+  "sections": {
+    "work": true,
+    "services": true,
+    "experience": true,
+    "labs": true,
+    "gallery": false,
+    "about": true,
+    "contact": true
+  },
+  "hero": {
+    "line1": "Graphic design,",
+    "line2": "print & tech support.",
+    "subline": "Freelance graphic designer specialising in branding, DTF/UV DTF artwork and print-ready design — with hands-on technical support for the systems behind it."
+  },
+  "meta": {
+    "description": "Benjamin Wild — freelance graphic designer in Chesterfield, UK. Branding, DTF/UV DTF artwork and print-ready design, plus hands-on technical support and web design."
+  },
+  "headings": {
+    "work": "Design work",
+    "services": "Services",
+    "experience": "Experience",
+    "labs": "Labs",
+    "gallery": "Gallery",
+    "about": "About me",
+    "contact": "Contact"
+  }
+}

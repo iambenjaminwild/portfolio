@@ -1,8 +1,9 @@
 // GET /api/cms -> all content (requires session). PUT { key, data } -> save to KV.
-import { verifySession, VALID_KEYS } from "./_session.js";
+import { sessionEmail, VALID_KEYS } from "./_session.js";
 
 const FALLBACKS = {
   site: "/site.json",
+  pages: "/pages.json",
   experience: "/experience.json",
   projects: "/projects.json",
   gallery: "/gallery.json",
@@ -29,7 +30,7 @@ async function readAll(env, origin) {
 }
 
 export async function onRequestGet(context) {
-  if (!(await verifySession(context.request, context.env.ADMIN_PASSWORD))) {
+  if (!(await sessionEmail(context.request, context.env.ADMIN_PASSWORD))) {
     return Response.json({ error: "Unauthorized" }, { status: 401 });
   }
   return Response.json(await readAll(context.env, context.request.url));
@@ -37,7 +38,7 @@ export async function onRequestGet(context) {
 
 export async function onRequestPut(context) {
   const { env, request } = context;
-  if (!(await verifySession(request, env.ADMIN_PASSWORD))) {
+  if (!(await sessionEmail(request, env.ADMIN_PASSWORD))) {
     return Response.json({ error: "Unauthorized" }, { status: 401 });
   }
   if (!env.CMS) {

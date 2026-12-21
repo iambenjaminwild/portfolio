@@ -12,40 +12,110 @@
   <script src="/admin.js" defer></script>
 </head>
 <body class="admin-body">
-  <main class="admin-main container">
-    <div class="admin-head">
-      <a class="nav-brand" href="/">Benjamin Wild</a>
-      <span class="admin-sub">Site admin</span>
-    </div>
 
-    <section id="login-view" class="admin-card" hidden>
-      <h1>Sign in</h1>
+  <section id="login-view" class="admin-login" hidden>
+    <a class="nav-brand" href="/">Benjamin Wild</a>
+    <div class="admin-card">
+      <h1>Site admin</h1>
       <form id="login-form" novalidate>
+        <div class="field">
+          <label for="admin-email">Email</label>
+          <input id="admin-email" name="email" type="email" autocomplete="username" required>
+        </div>
         <div class="field">
           <label for="admin-password">Password</label>
           <input id="admin-password" name="password" type="password" autocomplete="current-password" required>
         </div>
         <button class="btn btn-primary" type="submit">Sign in</button>
+        <button id="forgot-link" class="link-btn" type="button">Forgot password?</button>
         <p id="login-status" class="form-status" role="status" aria-live="polite"></p>
       </form>
-    </section>
+      <form id="forgot-form" hidden novalidate>
+        <div class="field">
+          <label for="forgot-email">Account email</label>
+          <input id="forgot-email" type="email" autocomplete="username">
+        </div>
+        <button class="btn btn-primary" type="submit">Email me a reset link</button>
+        <button id="forgot-back" class="link-btn" type="button">Back to sign in</button>
+        <p id="forgot-status" class="form-status" role="status" aria-live="polite"></p>
+      </form>
+    </div>
+  </section>
 
-    <section id="editor-view" hidden>
-      <nav class="admin-tabs" id="admin-tabs" aria-label="Content areas"></nav>
-      <div class="admin-editor">
-        <aside class="admin-list" id="admin-list"></aside>
-        <div class="admin-form-wrap">
-          <form id="item-form" class="admin-form" action="javascript:void(0)"><button type="submit" hidden aria-hidden="true" tabindex="-1">Save</button></form>
-          <div class="admin-form-actions">
-            <button class="btn btn-primary btn-sm" id="save-btn" type="button">Save changes</button>
-            <button class="btn btn-outline btn-sm" id="new-btn" type="button" hidden>+ New item</button>
-            <button class="btn btn-outline btn-sm danger" id="delete-btn" type="button" hidden>Delete</button>
-            <button class="btn btn-outline btn-sm" id="logout-btn" type="button">Sign out</button>
+  <section id="reset-view" class="admin-login" hidden>
+    <a class="nav-brand" href="/">Benjamin Wild</a>
+    <div class="admin-card">
+      <h1>Set a new password</h1>
+      <form id="reset-form" novalidate>
+        <div class="field">
+          <label for="reset-password">New password (min 8 characters)</label>
+          <input id="reset-password" type="password" autocomplete="new-password" required>
+        </div>
+        <div class="field">
+          <label for="reset-password2">Confirm new password</label>
+          <input id="reset-password2" type="password" autocomplete="new-password" required>
+        </div>
+        <button class="btn btn-primary" type="submit">Set password</button>
+        <p id="reset-status" class="form-status" role="status" aria-live="polite"></p>
+      </form>
+    </div>
+  </section>
+
+  <div id="app" class="admin-shell" hidden>
+    <aside class="admin-side" aria-label="Admin navigation">
+      <a class="nav-brand" href="/">Benjamin Wild</a>
+      <nav class="admin-menu" id="admin-menu" aria-label="Admin sections"></nav>
+      <div class="admin-side-foot">
+        <p class="admin-user muted" id="admin-user"></p>
+        <button class="btn btn-outline btn-sm" id="logout-btn" type="button">Sign out</button>
+      </div>
+    </aside>
+
+    <main class="admin-content" id="admin-content" aria-label="Admin panel">
+      <div id="view-dashboard" class="admin-view" hidden>
+        <h2>Dashboard</h2>
+        <div id="dash-stats" class="dash-grid"></div>
+        <p class="muted" id="dash-note"></p>
+      </div>
+
+      <div id="view-editor" class="admin-view" hidden>
+        <h2 id="editor-title">Content</h2>
+        <div class="admin-editor">
+          <aside class="admin-list" id="admin-list" aria-label="Items"></aside>
+          <div class="admin-form-wrap">
+            <div id="item-form" class="admin-form"></div>
+            <div class="admin-form-actions">
+              <button class="btn btn-primary btn-sm" id="save-btn" type="button">Save changes</button>
+              <button class="btn btn-outline btn-sm" id="new-btn" type="button" hidden>+ New item</button>
+              <button class="btn btn-outline btn-sm danger" id="delete-btn" type="button" hidden>Delete</button>
+            </div>
           </div>
-          <p id="admin-status" class="form-status" role="status" aria-live="polite"></p>
         </div>
       </div>
-    </section>
-  </main>
+
+      <div id="view-media" class="admin-view" hidden>
+        <h2>Media library</h2>
+        <div class="media-upload">
+          <input type="file" id="media-file" accept="image/*">
+          <button class="btn btn-primary btn-sm" id="media-upload-btn" type="button">Upload image</button>
+          <p class="muted" id="media-note">Images are served from /api/media/&lt;name&gt; — use that URL in work items and gallery.</p>
+        </div>
+        <div id="media-grid" class="media-grid"></div>
+      </div>
+
+      <div id="view-users" class="admin-view" hidden>
+        <h2>Users</h2>
+        <div id="user-list" class="user-list"></div>
+        <div class="admin-card admin-card-spaced">
+          <h3 class="admin-card-h3">Add a user</h3>
+          <div class="field"><label for="new-user-email">Email</label><input id="new-user-email" type="email"></div>
+          <div class="field"><label for="new-user-pass">Password (min 8)</label><input id="new-user-pass" type="password" autocomplete="new-password"></div>
+          <button class="btn btn-primary btn-sm" id="add-user-btn" type="button">Add user</button>
+        </div>
+      </div>
+
+      <p id="admin-status" class="form-status" role="status" aria-live="polite"></p>
+    </main>
+  </div>
 </body>
 </html>
