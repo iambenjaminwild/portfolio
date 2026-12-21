@@ -254,8 +254,19 @@
     renderMenu();
     api("/api/cms").then(function (r) { return r.json(); }).then(function (data) {
       state.data = data;
-      var want = new URLSearchParams(location.search).get("tab");
+      var qs = new URLSearchParams(location.search);
+      var want = qs.get("tab");
       showView(MENU.some(m => m.id === want) ? want : "dashboard");
+      var selQ = qs.get("sel");
+      if (selQ !== null && SECTION_DEFS[state.view] && !SECTION_DEFS[state.view].single) {
+        var def = SECTION_DEFS[state.view];
+        var arr = items();
+        var n = parseInt(selQ, 10);
+        state.sel = (n >= 0 && n < arr.length) ? n
+          : (selQ === "extras" && def.extras ? "extras" : null);
+        renderList();
+        renderForm();
+      }
     }).catch(function (e) {
       if (e.message !== "unauthorized") note("Could not load content.", "error");
     });

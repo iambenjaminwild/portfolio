@@ -20,6 +20,7 @@
   --radius-sm: 8px;
   --max-width: 72rem;
   --header-h: 4.25rem;
+  --shadow-lg: 0 16px 28px rgba(0, 0, 0, 0.35);
 }
 
 :root[data-theme="light"] {
@@ -32,6 +33,7 @@
   --text: #14202e;
   --muted: #4a6076;
   --border: #d7e6f2;
+  --shadow-lg: 0 16px 28px rgba(20, 55, 85, 0.14);
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -234,17 +236,18 @@ body.page-leave { opacity: 0; transition: opacity 0.18s ease-in; }
     align-items: stretch;
     gap: 0;
     display: none;
-    background: var(--bg);
+    background: var(--card);
     border-bottom: 1px solid var(--border);
     padding: 0.4rem 1.25rem 0.8rem;
-    box-shadow: 0 16px 28px rgba(0, 0, 0, 0.35);
+    box-shadow: var(--shadow-lg);
   }
   .nav-links.open { display: flex; }
   .nav-links a {
     font-size: 1rem;
     padding: 0.85rem 0.5rem;
-    border-bottom: 1px solid var(--border);
+    border-bottom: 1px solid color-mix(in srgb, var(--text) 12%, transparent);
   }
+  .nav-links a:hover { background: var(--accent-soft); border-radius: 0; }
   .nav-links li:last-child a { border-bottom: 0; }
 }
 
@@ -1252,13 +1255,9 @@ button.btn[disabled] { opacity: 0.6; cursor: not-allowed; transform: none; }
   }
   .admin-menu {
     flex-direction: row;
-    overflow-x: auto;
-    overflow-y: hidden;
-    scrollbar-width: none;
-    -webkit-overflow-scrolling: touch;
-    padding-bottom: 0.25rem;
+    flex-wrap: wrap;
+    gap: 0.3rem;
   }
-  .admin-menu::-webkit-scrollbar { display: none; }
   .menu-btn { flex-shrink: 0; white-space: nowrap; }
   .admin-side-foot { flex-direction: row; align-items: center; justify-content: space-between; }
   .admin-content { padding: 1.25rem 1rem 3rem; }
@@ -1288,7 +1287,7 @@ button.btn[disabled] { opacity: 0.6; cursor: not-allowed; transform: none; }
 
 /* ---------- mobile spacing ---------- */
 @media (max-width: 640px) {
-  .hero { padding-block: 3.25rem 3rem; }
+  .hero { padding-block: 3rem 2.5rem; }
   .hero-sub { margin-bottom: 1.5rem; }
   .section { padding-block: 2.25rem; }
   .section h2 { margin-bottom: 1.1rem; }
