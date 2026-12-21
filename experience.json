@@ -1,0 +1,124 @@
+{
+  "roles": [
+    {
+      "role": "Marketing Executive",
+      "org": "Resolute DTF",
+      "dates": "Mar 2024 — Present",
+      "location": "Clay Cross, UK",
+      "summary": "Marketing, campaign and print-ready artwork for a DTF & UV DTF print business.",
+      "points": [
+        "Manage the company's online portfolio, advertising and campaign content",
+        "Produce print-ready artwork and product imagery for DTF/UV DTF output",
+        "Day-to-day work across DTF and UV DTF print, brand and artwork"
+      ],
+      "tags": ["Marketing", "DTF/UV DTF", "Print artwork", "Campaigns"]
+    },
+    {
+      "role": "Freelance Graphic Designer",
+      "org": "Benjamin Wild",
+      "dates": "Oct 2018 — Oct 2024",
+      "location": "Chesterfield, UK",
+      "summary": "Brand and logo design for music artists and local businesses.",
+      "points": [
+        "Logo and brand identity design in Illustrator and Photoshop",
+        "Client work spanning music artists and local trade businesses"
+      ],
+      "tags": ["Branding", "Logo design", "Adobe CC"]
+    },
+    {
+      "role": "Founder & Director",
+      "org": "Enhanced Media Group LTD",
+      "dates": "Nov 2021 — Jan 2024",
+      "location": "Derbyshire, UK",
+      "summary": "Ran a small studio offering web design, social media management and technical services for local businesses.",
+      "points": [
+        "Website design and build for local business clients",
+        "Social media management and marketing solutions",
+        "Technical services tailored to each business"
+      ],
+      "tags": ["Web design", "Social media", "Client services"]
+    },
+    {
+      "role": "Freelance Web Designer",
+      "org": "Benjamin Wild",
+      "dates": "Oct 2013 — Mar 2024",
+      "location": "Chesterfield, UK",
+      "summary": "Web design and online branding for friends, family and local business.",
+      "points": [
+        "Website design and build across WordPress and hand-coded sites",
+        "Online branding support for local businesses"
+      ],
+      "tags": ["Web design", "WordPress", "Branding"]
+    },
+    {
+      "role": "Freelance IT Consultant & Technician",
+      "org": "Benjamin Wild",
+      "dates": "Oct 2018 — Jan 2025",
+      "location": "Chesterfield, UK",
+      "summary": "Technical support and device repair for the local community.",
+      "points": [
+        "Support across Windows, macOS, Linux, Android and iOS",
+        "Desktop PC, laptop, tablet and smartphone repair and construction",
+        "External device and broadband troubleshooting"
+      ],
+      "tags": ["Technical support", "Repair", "Troubleshooting"]
+    },
+    {
+      "role": "Social Media & Brand Marketer",
+      "org": "FABUGLOBAL LIMITED",
+      "dates": "Mar 2022 — Aug 2022",
+      "location": "Nottingham, UK",
+      "summary": "Social media and brand marketing for a retail brand.",
+      "points": ["Brand marketing and social content for a growing retailer"],
+      "tags": ["Social media", "Brand marketing"]
+    },
+    {
+      "role": "Service Desk Technical Analyst",
+      "org": "CGI",
+      "dates": "Mar 2021 — Aug 2021",
+      "location": "UK",
+      "summary": "Technical support for B2B systems.",
+      "points": ["Service desk support for Microsoft Office, Cisco and B2B client systems"],
+      "tags": ["Technical support", "B2B systems"]
+    },
+    {
+      "role": "Assistant Sales Manager",
+      "org": "YOO KASE LTD",
+      "dates": "Oct 2018 — Dec 2020",
+      "location": "East Midlands Designer Outlet",
+      "summary": "Retail management with hands-on phone repair and graphic design.",
+      "points": [
+        "Designed brand advertising and custom printed accessories for mobile devices",
+        "Performed and booked phone repairs",
+        "Customer service and upselling on the shop floor"
+      ],
+      "tags": ["Graphic design", "Phone repair", "Retail"]
+    }
+  ],
+  "education": [
+    {
+      "title": "Front-end Web Development Bootcamp",
+      "org": "edX",
+      "dates": "2022 — 2023"
+    },
+    {
+      "title": "GCSE — Web Page, Digital/Multimedia & Information Resources Design",
+      "org": "Chesterfield College",
+      "dates": "2014 — 2016"
+    }
+  ],
+  "certifications": [
+    "TQUK Level 2 Digital Marketing",
+    "Google Devices Certification (2022)",
+    "Graphic Design Business Basics",
+    "Market Your Business",
+    "Level 1 Extended Award in Passport to Enterprise and Employment"
+  ],
+  "tools": [
+    "Adobe Illustrator", "Adobe Photoshop", "Adobe Creative Suite",
+    "DTF & UV DTF workflows", "Brand systems", "Web design",
+    "WordPress", "CRM & marketing tools",
+    "Windows, macOS & Linux", "iOS & Android", "Networking & broadband",
+    "React", "TypeScript", "Node.js"
+  ]
+}

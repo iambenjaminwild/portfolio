@@ -1,24 +1,131 @@
 [
   {
+    "title": "Brand identities \u2014 music & local business",
+    "section": "work",
+    "category": "Branding",
+    "type": "client",
+    "year": "2018\u20132024",
+    "role": "Designer",
+    "description": "Logo and brand identity design for independent music artists and local businesses \u2014 concept sketches through to final artwork in Illustrator and Photoshop.",
+    "outcome": "Repeat design clients across music and local trade.",
+    "tags": [
+      "Logo design",
+      "Illustrator",
+      "Photoshop",
+      "Brand systems"
+    ],
+    "image": "assets/work-branding.jpg",
+    "srcset": "assets/work-branding-600.jpg 600w, assets/work-branding.jpg 1200w",
+    "github": null,
+    "live": null,
+    "page": null,
+    "draft": false
+  },
+  {
+    "title": "Campaign & print artwork \u2014 Resolute DTF",
+    "section": "work",
+    "category": "Print",
+    "type": "internal",
+    "year": "2024\u2013",
+    "role": "Designer & Marketing Executive",
+    "description": "DTF and UV DTF print-ready artwork, product imagery and campaign assets \u2014 taking designs from brief to production-ready files.",
+    "outcome": "Ongoing artwork pipeline supporting the company's online portfolio.",
+    "tags": [
+      "DTF",
+      "UV DTF",
+      "Print-ready",
+      "Campaigns"
+    ],
+    "image": "assets/work-resolute.jpg",
+    "srcset": "assets/work-resolute-600.jpg 600w, assets/work-resolute.jpg 1200w",
+    "github": null,
+    "live": null,
+    "page": null,
+    "draft": false
+  },
+  {
+    "title": "Custom device accessories \u2014 YOO KASE",
+    "section": "work",
+    "category": "Print",
+    "type": "internal",
+    "year": "2018\u20132020",
+    "role": "Designer",
+    "description": "Custom printed accessories and in-store brand material for a mobile accessories retailer at East Midlands Designer Outlet \u2014 artwork through to finished product.",
+    "outcome": "Custom accessory line and refreshed in-store branding.",
+    "tags": [
+      "Product artwork",
+      "Print",
+      "Retail"
+    ],
+    "image": "assets/work-print.jpg",
+    "srcset": "assets/work-print-600.jpg 600w, assets/work-print.jpg 1200w",
+    "github": null,
+    "live": null,
+    "page": null,
+    "draft": false
+  },
+  {
+    "title": "Websites for small businesses",
+    "section": "work",
+    "category": "Web",
+    "description": "Design and build of small-business websites \u2014 brochure sites, landing pages and campaign pages, hand-coded or WordPress depending on the client.",
+    "type": "Client",
+    "year": "2013\u20132024",
+    "role": "Web designer & developer",
+    "outcome": "Over a decade of freelance web projects delivered alongside design and IT work.",
+    "tags": [
+      "Web design",
+      "HTML/CSS",
+      "WordPress"
+    ],
+    "image": "assets/work-web.jpg",
+    "srcset": "assets/work-web-600.jpg 600w, assets/work-web.jpg 1200w"
+  },
+  {
     "title": "UltraQueue",
+    "section": "lab",
     "category": "Software",
-    "description": "Self-hosted, mobile-first karaoke companion for UltraStar Deluxe — browse your library and run the party queue from everyone's phones.",
-    "tags": ["React", "TypeScript", "Node.js", "Socket.IO", "Docker", "PWA"],
+    "type": "personal",
+    "year": "2024\u2013",
+    "role": "Designer & Developer",
+    "description": "Self-hosted, mobile-first karaoke companion for UltraStar Deluxe \u2014 browse your library and run the party queue from everyone's phones.",
+    "outcome": "Live and self-hosted at play.benjaminwild.co.uk.",
+    "tags": [
+      "React",
+      "TypeScript",
+      "Node.js",
+      "Socket.IO",
+      "Docker",
+      "PWA"
+    ],
     "image": "assets/uq.jpg",
     "srcset": "assets/uq-600.jpg 600w, assets/uq.jpg 1200w",
     "github": "https://github.com/iambenjaminwild/uq",
     "live": "https://iambenjaminwild.github.io/uq/",
-    "page": "uq"
+    "page": "uq",
+    "draft": false
   },
   {
     "title": "MemoGarden",
+    "section": "lab",
     "category": "Software",
-    "description": "Collaborative real-time digital pinboard — drag, drop and organise notes, images and widgets on shareable boards.",
-    "tags": ["React", "TypeScript", "Vite", "Tailwind CSS", "Supabase"],
+    "type": "personal",
+    "year": "2025\u2013",
+    "role": "Designer & Developer",
+    "description": "Collaborative real-time digital pinboard \u2014 drag, drop and organise notes, images and widgets on shareable boards.",
+    "outcome": "In active development.",
+    "tags": [
+      "React",
+      "TypeScript",
+      "Vite",
+      "Tailwind CSS",
+      "Supabase"
+    ],
     "image": "assets/memo-garden.jpg",
     "srcset": "assets/memo-garden-600.jpg 600w, assets/memo-garden.jpg 1200w",
     "github": "https://github.com/itsemtuk/memo-garden-verse",
     "live": null,
-    "page": "memo-garden"
+    "page": "memo-garden",
+    "draft": false
   }
 ]

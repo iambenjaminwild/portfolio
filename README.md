@@ -66,7 +66,7 @@ locally, which is gitignored.
 
 ## Deploy
 
-1. Push this repo to GitHub (private).
+1. Push this repo to GitHub (public is fine — secrets live in Pages env vars, not the repo).
 2. In Cloudflare Dashboard → **Workers & Pages → Create → Pages → Connect to Git**,
    select the repo.
 3. Build settings: framework preset **None**, build command **(empty)**,

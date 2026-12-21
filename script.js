@@ -59,11 +59,17 @@
 
   function initHeroText() {
     if (typeof initTechText !== "function") return;
-    document.querySelectorAll(".tech-text").forEach(function (el) {
+    var els = Array.prototype.slice.call(document.querySelectorAll(".tech-text"));
+    if (!els.length) return;
+    var maxChars = Math.max.apply(null, els.map(function (el) {
+      return (el.dataset.text || "").length;
+    }));
+    var fontSize = Math.max(34, Math.min(120, els[0].clientWidth / (maxChars * 0.5)));
+    els.forEach(function (el) {
       var s = {
         text: el.dataset.text || "",
         fontWeight: 700,
-        fontSize: Math.max(52, Math.min(120, el.clientWidth / 6.8)),
+        fontSize: fontSize,
         letterSpacing: -0.03,
         align: "left",
         color: "currentColor",
@@ -97,10 +103,27 @@
     initHeroText();
   }
 
+  /* ---------- content fetching (KV CMS override -> static JSON fallback) ---------- */
+
+  function fetchContent(key, fallbackUrl) {
+    return fetch("/api/content?key=" + encodeURIComponent(key))
+      .then(function (r) {
+        if (r.ok) return r.json();
+        return fetch(fallbackUrl).then(function (r2) {
+          return r2.ok ? r2.json() : Promise.reject(r2.status);
+        });
+      });
+  }
+
   /* ---------- projects: expanding tiles ---------- */
 
-  var grid = document.getElementById("project-grid");
+  var workGrid = document.getElementById("work-grid");
+  var labsGrid = document.getElementById("labs-grid");
   var filters = document.getElementById("project-filters");
+
+  var ICON_GH = '<svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-github" viewBox="0 0 16 16"> <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8"/></svg>';
+  var ICON_EXT = '<svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-box-arrow-up-right" viewBox="0 0 16 16"> <path fill-rule="evenodd" d="M8.636 3.5a.5.5 0 0 0-.5-.5H1.5A1.5 1.5 0 0 0 0 4.5v10A1.5 1.5 0 0 0 1.5 16h10a1.5 1.5 0 0 0 1.5-1.5V7.864a.5.5 0 0 0-1 0V14.5a.5.5 0 0 1-.5.5h-10a.5.5 0 0 1-.5-.5v-10a.5.5 0 0 1 .5-.5h6.636a.5.5 0 0 0 .5-.5"/> <path fill-rule="evenodd" d="M16 .5a.5.5 0 0 0-.5-.5h-5a.5.5 0 0 0 0 1h3.793L6.146 9.146a.5.5 0 1 0 .708.708L15 1.707V5.5a.5.5 0 0 0 1 0z"/></svg>';
+  var ICON_X = '<svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-x-lg" viewBox="0 0 16 16"> <path d="M2.146 2.854a.5.5 0 1 1 .708-.708L8 7.293l5.146-5.147a.5.5 0 0 1 .708.708L8.707 8l5.147 5.146a.5.5 0 0 1-.708.708L8 8.707l-5.146 5.147a.5.5 0 0 1-.708-.708L7.293 8z"/></svg>';
 
   function tileEl(p, i) {
     var tile = document.createElement("div");
@@ -148,9 +171,24 @@
     h3.textContent = p.title;
     body.appendChild(h3);
 
+    var meta = [p.type, p.year, p.role].filter(Boolean).join(" \u00b7 ");
+    if (meta) {
+      var metaEl = document.createElement("p");
+      metaEl.className = "tile-meta";
+      metaEl.textContent = meta;
+      body.appendChild(metaEl);
+    }
+
     var desc = document.createElement("p");
     desc.textContent = p.description;
     body.appendChild(desc);
+
+    if (p.outcome) {
+      var out = document.createElement("p");
+      out.className = "tile-outcome";
+      out.textContent = p.outcome;
+      body.appendChild(out);
+    }
 
     if (Array.isArray(p.tags) && p.tags.length) {
       var ul = document.createElement("ul");
@@ -165,23 +203,25 @@
 
     var links = document.createElement("div");
     links.className = "project-links";
-    if (p.github) {
-      var gh = document.createElement("a");
-      gh.href = p.github;
-      gh.innerHTML = '<svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-github" viewBox="0 0 16 16"> <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8"/></svg> View on GitHub';
-      gh.target = "_blank";
-      gh.rel = "noopener";
-      links.appendChild(gh);
+    if (p.github || p.live) {
+      if (p.github) {
+        var gh = document.createElement("a");
+        gh.href = p.github;
+        gh.innerHTML = ICON_GH + ' View on GitHub';
+        gh.target = "_blank";
+        gh.rel = "noopener";
+        links.appendChild(gh);
+      }
+      if (p.live) {
+        var lv = document.createElement("a");
+        lv.href = p.live;
+        lv.innerHTML = ICON_EXT + ' Live site';
+        lv.target = "_blank";
+        lv.rel = "noopener";
+        links.appendChild(lv);
+      }
+      body.appendChild(links);
     }
-    if (p.live) {
-      var lv = document.createElement("a");
-      lv.href = p.live;
-      lv.innerHTML = '<svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-box-arrow-up-right" viewBox="0 0 16 16"> <path fill-rule="evenodd" d="M8.636 3.5a.5.5 0 0 0-.5-.5H1.5A1.5 1.5 0 0 0 0 4.5v10A1.5 1.5 0 0 0 1.5 16h10a1.5 1.5 0 0 0 1.5-1.5V7.864a.5.5 0 0 0-1 0V14.5a.5.5 0 0 1-.5.5h-10a.5.5 0 0 1-.5-.5v-10a.5.5 0 0 1 .5-.5h6.636a.5.5 0 0 0 .5-.5"/> <path fill-rule="evenodd" d="M16 .5a.5.5 0 0 0-.5-.5h-5a.5.5 0 0 0 0 1h3.793L6.146 9.146a.5.5 0 1 0 .708.708L15 1.707V5.5a.5.5 0 0 0 1 0z"/></svg> Live site';
-      lv.target = "_blank";
-      lv.rel = "noopener";
-      links.appendChild(lv);
-    }
-    body.appendChild(links);
 
     if (p.page) {
       var more = document.createElement("a");
@@ -198,7 +238,7 @@
     closeBtn.type = "button";
     closeBtn.className = "tile-close";
     closeBtn.setAttribute("aria-label", "Close " + p.title + " details");
-    closeBtn.innerHTML = '<svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-x-lg" viewBox="0 0 16 16"> <path d="M2.146 2.854a.5.5 0 1 1 .708-.708L8 7.293l5.146-5.147a.5.5 0 0 1 .708.708L8.707 8l5.147 5.146a.5.5 0 0 1-.708.708L8 8.707l-5.146 5.147a.5.5 0 0 1-.708-.708L7.293 8z"/></svg>';
+    closeBtn.innerHTML = ICON_X;
     closeBtn.addEventListener("click", function () { setTileOpen(tile, false); });
     tile.appendChild(closeBtn);
 
@@ -212,6 +252,7 @@
   var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   function setTileOpen(tile, open) {
+    var grid = tile.parentElement;
     var btn = tile.querySelector(".project-tile-btn");
     if (reduceMotion || !grid) {
       tile.classList.toggle("expanded", open);
@@ -242,8 +283,8 @@
   }
 
   document.addEventListener("keydown", function (e) {
-    if (e.key !== "Escape" || !grid) return;
-    var openTile = grid.querySelector(".project-tile.expanded");
+    if (e.key !== "Escape") return;
+    var openTile = document.querySelector(".project-tile.expanded");
     if (openTile) setTileOpen(openTile, false);
   });
 
@@ -269,25 +310,225 @@
     filters.hidden = false;
   }
 
-  if (grid) {
-    fetch("projects.json")
-      .then(function (r) { return r.ok ? r.json() : Promise.reject(r.status); })
+  function renderGrid(grid, items) {
+    var cats = [];
+    var cards = items.map(function (p, i) {
+      if (p.category && cats.indexOf(p.category) === -1) cats.push(p.category);
+      var c = tileEl(p, i);
+      grid.appendChild(c);
+      return c;
+    });
+    grid.style.minHeight = "0";
+    return { cats: cats, cards: cards };
+  }
+
+  if (workGrid || labsGrid) {
+    fetchContent("projects", "projects.json")
       .then(function (projects) {
-        var cats = [];
-        var cards = projects.map(function (p, i) {
-          if (p.category && cats.indexOf(p.category) === -1) cats.push(p.category);
-          var c = tileEl(p, i);
-          grid.appendChild(c);
-          return c;
-        });
-        grid.style.minHeight = "0";
-        if (filters) buildFilters(cats, cards);
+        if (!Array.isArray(projects)) return;
+        projects = projects.filter(function (p) { return !p.draft; });
+        if (workGrid) {
+          var w = renderGrid(workGrid, projects.filter(function (p) { return (p.section || "work") === "work"; }));
+          if (filters) buildFilters(w.cats, w.cards);
+        }
+        if (labsGrid) {
+          renderGrid(labsGrid, projects.filter(function (p) { return p.section === "lab"; }));
+        }
       })
       .catch(function () {
-        grid.innerHTML =
-          '<p class="noscript-projects">Projects: ' +
-          '<a href="https://github.com/iambenjaminwild/uq">UltraQueue</a>, ' +
-          '<a href="https://github.com/itsemtuk/memo-garden-verse">MemoGarden</a></p>';
+        if (workGrid) workGrid.innerHTML = '<p class="noscript-projects">Work portfolio — see the <a href="/assets/benjamin-wild-cv.pdf">CV</a> for recent work.</p>';
+      });
+  }
+
+  /* ---------- experience timeline ---------- */
+
+  var timeline = document.getElementById("exp-timeline");
+  var edu = document.getElementById("exp-education");
+  if (timeline) {
+    fetchContent("experience", "experience.json")
+      .then(function (data) {
+        (data.roles || []).forEach(function (r) {
+          var item = document.createElement("div");
+          item.className = "timeline-item";
+
+          var head = document.createElement("div");
+          head.className = "timeline-head";
+
+          var role = document.createElement("h3");
+          role.textContent = r.role;
+          head.appendChild(role);
+
+          var org = document.createElement("span");
+          org.className = "timeline-org";
+          org.textContent = [r.org, r.dates].filter(Boolean).join(" — ");
+          head.appendChild(org);
+          item.appendChild(head);
+
+          if (r.summary) {
+            var s = document.createElement("p");
+            s.className = "timeline-summary";
+            s.textContent = r.summary;
+            item.appendChild(s);
+          }
+          if (Array.isArray(r.points) && r.points.length) {
+            var ul = document.createElement("ul");
+            ul.className = "timeline-points";
+            r.points.forEach(function (pt) {
+              var li = document.createElement("li");
+              li.textContent = pt;
+              ul.appendChild(li);
+            });
+            item.appendChild(ul);
+          }
+          if (Array.isArray(r.tags) && r.tags.length) {
+            var ul2 = document.createElement("ul");
+            ul2.className = "project-tags";
+            r.tags.forEach(function (t) {
+              var li = document.createElement("li");
+              li.textContent = t;
+              ul2.appendChild(li);
+            });
+            item.appendChild(ul2);
+          }
+          timeline.appendChild(item);
+        });
+
+        if (edu && (Array.isArray(data.education) && data.education.length || Array.isArray(data.tools) && data.tools.length || Array.isArray(data.certifications) && data.certifications.length)) {
+          var wrap = document.createElement("div");
+          wrap.className = "exp-extra";
+
+          if (Array.isArray(data.education) && data.education.length) {
+            var eh = document.createElement("h3");
+            eh.textContent = "Education";
+            wrap.appendChild(eh);
+            var el2 = document.createElement("ul");
+            el2.className = "exp-list";
+            data.education.forEach(function (e2) {
+              var li = document.createElement("li");
+              li.innerHTML = "<strong></strong> <span class=\"muted\"></span>";
+              li.querySelector("strong").textContent = e2.title;
+              li.querySelector(".muted").textContent = [e2.org, e2.dates].filter(Boolean).join(" — ");
+              el2.appendChild(li);
+            });
+            wrap.appendChild(el2);
+          }
+          if (Array.isArray(data.certifications) && data.certifications.length) {
+            var ch = document.createElement("h3");
+            ch.textContent = "Certifications";
+            wrap.appendChild(ch);
+            var cl = document.createElement("ul");
+            cl.className = "exp-list";
+            data.certifications.forEach(function (c2) {
+              var li = document.createElement("li");
+              li.textContent = c2;
+              cl.appendChild(li);
+            });
+            wrap.appendChild(cl);
+          }
+          if (Array.isArray(data.tools) && data.tools.length) {
+            var th = document.createElement("h3");
+            th.textContent = "Tools & disciplines";
+            wrap.appendChild(th);
+            var tl = document.createElement("ul");
+            tl.className = "project-tags";
+            data.tools.forEach(function (t2) {
+              var li = document.createElement("li");
+              li.textContent = t2;
+              tl.appendChild(li);
+            });
+            wrap.appendChild(tl);
+          }
+          edu.appendChild(wrap);
+        }
+      })
+      .catch(function () {
+        timeline.innerHTML = '<p class="noscript-projects">Experience details are on the <a href="/assets/benjamin-wild-cv.pdf">downloadable CV</a>.</p>';
+      });
+  }
+
+  /* ---------- availability ---------- */
+
+  var availEl = document.getElementById("availability-text");
+  if (availEl) {
+    fetchContent("site", "site.json")
+      .then(function (s) { if (s && s.availability) availEl.textContent = s.availability; })
+      .catch(function () {});
+  }
+
+  /* ---------- gallery ---------- */
+
+  var gallerySection = document.getElementById("gallery");
+  var galleryGrid = document.getElementById("gallery-grid");
+  if (gallerySection && galleryGrid) {
+    fetchContent("gallery", "gallery.json")
+      .then(function (items) {
+        if (!Array.isArray(items) || !items.length) return;
+        items.forEach(function (g) {
+          var fig = document.createElement("figure");
+          fig.className = "gallery-item";
+          var img = document.createElement("img");
+          img.src = g.src;
+          img.alt = g.alt || g.caption || "Gallery image";
+          img.loading = "lazy";
+          img.decoding = "async";
+          fig.appendChild(img);
+          if (g.caption) {
+            var fc = document.createElement("figcaption");
+            fc.textContent = g.caption;
+            fig.appendChild(fc);
+          }
+          galleryGrid.appendChild(fig);
+        });
+        gallerySection.hidden = false;
+      })
+      .catch(function () {});
+  }
+
+  /* ---------- blog ---------- */
+
+  var postList = document.getElementById("post-list");
+  if (postList) {
+    fetchContent("posts", "posts.json")
+      .then(function (posts) {
+        if (!Array.isArray(posts) || !posts.length) {
+          postList.innerHTML = '<p class="noscript-projects">No posts yet — check back soon.</p>';
+          return;
+        }
+        posts.forEach(function (p) {
+          var art = document.createElement("article");
+          art.className = "post";
+          var h3 = document.createElement("h3");
+          h3.className = "post-title";
+          h3.textContent = p.title;
+          art.appendChild(h3);
+          if (p.date) {
+            var d = document.createElement("p");
+            d.className = "post-date muted";
+            d.textContent = p.date;
+            art.appendChild(d);
+          }
+          if (p.excerpt) {
+            var ex = document.createElement("p");
+            ex.className = "post-excerpt";
+            ex.textContent = p.excerpt;
+            art.appendChild(ex);
+          }
+          if (p.body) {
+            var det = document.createElement("details");
+            det.className = "post-body";
+            var sum = document.createElement("summary");
+            sum.textContent = "Read post";
+            det.appendChild(sum);
+            var pd = document.createElement("p");
+            pd.textContent = p.body;
+            det.appendChild(pd);
+            art.appendChild(det);
+          }
+          postList.appendChild(art);
+        });
+      })
+      .catch(function () {
+        postList.innerHTML = '<p class="noscript-projects">No posts yet — check back soon.</p>';
       });
   }
 

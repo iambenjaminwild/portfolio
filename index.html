@@ -3,29 +3,29 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Benjamin Wild — Marketing, Brand &amp; Graphic Design</title>
-  <meta name="description" content="Benjamin Wild — Marketing Executive and freelance graphic &amp; web designer in the UK, building practical software, brands and print.">
+  <title>Benjamin Wild — Graphic Design, Print &amp; Technical Support</title>
+  <meta name="description" content="Benjamin Wild — freelance graphic designer in Chesterfield, UK. Branding, DTF/UV DTF artwork and print-ready design, plus hands-on technical support and web design.">
   <link rel="canonical" href="https://benjaminwild.co.uk/">
   <meta name="theme-color" content="#0e0f13" id="meta-theme-color">
 
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://benjaminwild.co.uk/">
-  <meta property="og:title" content="Benjamin Wild — Marketing, Brand &amp; Graphic Design">
-  <meta property="og:description" content="Marketing Executive and freelance graphic &amp; web designer building practical software, brands and print.">
+  <meta property="og:title" content="Benjamin Wild — Graphic Design, Print &amp; Technical Support">
+  <meta property="og:description" content="Freelance graphic designer specialising in branding, DTF/UV DTF artwork and print-ready design — with hands-on technical support.">
   <meta property="og:image" content="https://benjaminwild.co.uk/assets/og-image.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:locale" content="en_GB">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Benjamin Wild — Marketing, Brand &amp; Graphic Design">
-  <meta name="twitter:description" content="Marketing Executive and freelance graphic &amp; web designer building practical software, brands and print.">
+  <meta name="twitter:title" content="Benjamin Wild — Graphic Design, Print &amp; Technical Support">
+  <meta name="twitter:description" content="Freelance graphic designer specialising in branding, DTF/UV DTF artwork and print-ready design — with hands-on technical support.">
   <meta name="twitter:image" content="https://benjaminwild.co.uk/assets/og-image.png">
 
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 
   <link rel="preconnect" href="https://challenges.cloudflare.com" crossorigin>
   <link rel="preload" as="font" href="/assets/kathiega.woff2" type="font/woff2" crossorigin>
-  <link rel="preload" as="image" href="/assets/uq-600.jpg" imagesrcset="/assets/uq-600.jpg 600w, /assets/uq.jpg 1200w" imagesizes="(min-width: 640px) 550px, 92vw" fetchpriority="high">
+  <link rel="preload" as="image" href="/assets/work-branding-600.jpg" imagesrcset="/assets/work-branding-600.jpg 600w, /assets/work-branding.jpg 1200w" imagesizes="(min-width: 640px) 550px, 92vw" fetchpriority="high">
   <link rel="stylesheet" href="/styles.css">
 
   <script>(function(){var f=new URLSearchParams(location.search).get("theme");document.documentElement.dataset.theme=f==="light"||f==="dark"?f:localStorage.getItem("theme")||(window.matchMedia&&window.matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");})();</script>
@@ -38,9 +38,10 @@
     "@context": "https://schema.org",
     "@type": "Person",
     "name": "Benjamin Wild",
-    "jobTitle": "Marketing Executive",
+    "jobTitle": ["Graphic Designer", "Marketing Executive", "Technical Support Specialist"],
     "url": "https://benjaminwild.co.uk/",
-    "address": { "@type": "PostalAddress", "addressLocality": "Clay Cross", "addressCountry": "GB" },
+    "address": { "@type": "PostalAddress", "addressLocality": "Chesterfield", "addressCountry": "GB" },
+    "knowsAbout": ["Graphic design", "Brand identity", "DTF printing", "UV DTF printing", "Print-ready artwork", "Web design", "Technical support"],
     "sameAs": [
       "https://www.linkedin.com/in/iambenjaminwild/",
       "https://github.com/iambenjaminwild",
@@ -57,7 +58,10 @@
       <a class="nav-brand" href="#top">Benjamin Wild</a>
       <div class="nav-right">
         <ul class="nav-links">
-          <li><a href="#projects">Projects</a></li>
+          <li><a href="#work">Work</a></li>
+          <li><a href="#services">Services</a></li>
+          <li><a href="#experience">Experience</a></li>
+          <li><a href="/blog">Blog</a></li>
           <li><a href="#about">About</a></li>
           <li><a href="#contact">Contact</a></li>
         </ul>
@@ -71,34 +75,97 @@
 
   <main id="main">
     <section class="hero container" id="top" aria-labelledby="hero-heading">
-      <h1 id="hero-heading" class="sr-only">Marketing, brand &amp; graphic design.</h1>
-      <div class="tech-text" data-text="Marketing, brand &amp;" aria-hidden="true">
+      <h1 id="hero-heading" class="sr-only">Graphic design, print &amp; practical tech support.</h1>
+      <div class="tech-text" data-text="Graphic design," aria-hidden="true">
         <canvas class="tech-text-canvas"></canvas>
       </div>
-      <div class="tech-text" data-text="graphic design." aria-hidden="true">
+      <div class="tech-text" data-text="print &amp; tech support." aria-hidden="true">
         <canvas class="tech-text-canvas"></canvas>
       </div>
-      <p class="hero-sub">Marketing Executive at Resolute DTF — freelance designer and builder of practical software.</p>
-      <a class="btn btn-primary" href="#contact">Get in touch</a>
+      <p class="hero-sub">Freelance graphic designer specialising in branding, DTF/UV DTF artwork and print-ready design — with hands-on technical support for the systems behind it.</p>
+      <p class="availability"><span class="availability-dot" aria-hidden="true"></span><span id="availability-text">Available on request</span></p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="#work">View design work</a>
+        <a class="btn btn-outline" href="/assets/benjamin-wild-cv.pdf" download><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-download" viewBox="0 0 16 16"> <path d="M.5 9.9a.5.5 0 0 1 .5.5v2.5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-2.5a.5.5 0 0 1 1 0v2.5a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2v-2.5a.5.5 0 0 1 .5-.5"/> <path d="M7.646 11.854a.5.5 0 0 0 .708 0l3-3a.5.5 0 0 0-.708-.708L8.5 10.293V1.5a.5.5 0 0 0-1 0v8.793L5.354 8.146a.5.5 0 1 0-.708.708z"/></svg> Download CV</a>
+      </div>
     </section>
 
-    <section class="section container" id="projects" aria-labelledby="projects-heading">
-      <h2 id="projects-heading">Projects</h2>
+    <section class="section container" id="work" aria-labelledby="work-heading">
+      <h2 id="work-heading">Design work</h2>
+      <p class="section-intro">Branding, print and campaign work — click a tile for the details.</p>
       <div id="project-filters" class="project-filters" hidden></div>
-      <div id="project-grid" class="project-grid"></div>
+      <div id="work-grid" class="project-grid"></div>
       <noscript>
         <ul class="noscript-projects">
-          <li><a href="https://github.com/iambenjaminwild/uq">UltraQueue on GitHub</a></li>
-          <li><a href="https://github.com/itsemtuk/memo-garden-verse">MemoGarden on GitHub</a></li>
+          <li>Brand identities for music artists and local businesses</li>
+          <li>DTF &amp; UV DTF campaign and print-ready artwork</li>
         </ul>
       </noscript>
+    </section>
+
+    <section class="section container" id="services" aria-labelledby="services-heading">
+      <h2 id="services-heading">Services</h2>
+      <div class="service-grid">
+        <div class="service-card">
+          <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-palette" viewBox="0 0 16 16"> <path d="M8 5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3m4 3a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3M5.5 7a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0m.5 6a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3"/> <path d="M16 8c0 3.15-1.866 2.585-3.567 2.07C11.42 9.763 10.465 9.473 10 10c-.995 1.394-.944 2.967-.417 3.826.21.336.085.586-.336.74C8.48 14.85 8 15 8 15c-4.473 0-8-3.37-8-7.5S3.63.5 8 .5s8 3.35 8 7.5m-8-.757c.783 0 1.5-.488 1.5-1.243s-.717-1.244-1.5-1.244-1.5.49-1.5 1.244.717 1.243 1.5 1.243"/></svg>
+          <h3>Graphic design &amp; brand identity</h3>
+          <p>Logos, brand systems and artwork — from first concept to polished, print-ready files in Illustrator and Photoshop.</p>
+        </div>
+        <div class="service-card">
+          <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-printer" viewBox="0 0 16 16"> <path d="M2.5 8a.5.5 0 1 0 0-1 .5.5 0 0 0 0 1"/> <path d="M0 5a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1h-1v-1a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v1H1a1 1 0 0 1-1-1zm11-1.5H5a1 1 0 0 0-1 1V7h8V4.5a1 1 0 0 0-1-1M2.883 9.123A1 1 0 0 0 3 9v2a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V9a1 1 0 0 0-.117-.477l.117-.011v1.977a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8.512zM4 14v-3.5h8V14z"/></svg>
+          <h3>Print &amp; DTF/UV DTF artwork</h3>
+          <p>Artwork prepared properly for production — DTF and UV DTF transfers, packaging, brochures and product graphics.</p>
+        </div>
+        <div class="service-card">
+          <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-window" viewBox="0 0 16 16"> <path d="M2.5 5a.5.5 0 1 0 0-1 .5.5 0 0 0 0 1m2 0a.5.5 0 1 0 0-1 .5.5 0 0 0 0 1m1 .5a.5.5 0 0 1-.5-.5V4h-2v1a.5.5 0 0 1-1 0V4h6v1a.5.5 0 0 1-1 0"/> <path d="M0 4a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2zm2-1a1 1 0 0 0-1 1v.5h14V4a1 1 0 0 0-1-1zm14 3.5H1V12a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1z"/></svg>
+          <h3>Website design &amp; build</h3>
+          <p>Fast, accessible websites designed and built by hand — like this one — plus WordPress and ongoing updates.</p>
+        </div>
+        <div class="service-card">
+          <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-tools" viewBox="0 0 16 16"> <path d="M1 0 0 1l2.2 3.081a1 1 0 0 0 .815.419h.07a1 1 0 0 1 .708.293l2.675 2.675-2.617 2.654A3.003 3.003 0 0 0 0 13a3 3 0 1 0 5.878-.851l2.654-2.617.968.968-.305.914a1 1 0 0 0 .242 1.023l3.27 3.27a.997.997 0 0 0 1.414 0l1.586-1.586a.997.997 0 0 0 0-1.414l-3.27-3.27a1 1 0 0 0-1.023-.242L10.5 9.5l-.96-.96 2.68-2.643A3.005 3.005 0 0 0 16 3q0-.405-.102-.777l-2.14 2.141L12 4l-.364-1.757L13.777.102a3 3 0 0 0-3.78 3.816l-.05.05-.707-.707L7 3.04V2a1 1 0 0 0-.419-.814zm9.646 10.646a.5.5 0 0 1 .708 0l2.914 2.915a.5.5 0 0 1-.707.707l-2.915-2.914a.5.5 0 0 1 0-.708M3 11l.471.242.529.026.287.445.445.287.026.529L5 13l-.242.471-.026.529-.445.287-.287.445-.529.026L3 15l-.471-.242L2 14.732l-.287-.445L1.268 14l-.026-.529L1 13l.242-.471.026-.529.445-.287.287-.445.529-.026z"/></svg>
+          <h3>Technical support &amp; training</h3>
+          <p>Troubleshooting and advice for computers, phones, tablets, servers and broadband — plus training and handover for your team.</p>
+        </div>
+      </div>
+      <div class="process">
+        <h3 class="process-heading">How it works</h3>
+        <ol class="process-steps">
+          <li><span class="process-num">1</span><strong>Enquiry</strong><span>Send a message with what you need.</span></li>
+          <li><span class="process-num">2</span><strong>Scoping</strong><span>A quick chat to pin down the brief.</span></li>
+          <li><span class="process-num">3</span><strong>Quote</strong><span>Fixed price agreed before any work.</span></li>
+          <li><span class="process-num">4</span><strong>Delivery</strong><span>Design, print or support — done properly.</span></li>
+          <li><span class="process-num">5</span><strong>Support</strong><span>Follow-up help if you need it.</span></li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="section container" id="experience" aria-labelledby="experience-heading">
+      <h2 id="experience-heading">Experience</h2>
+      <div id="exp-timeline" class="timeline"></div>
+      <noscript><p>Marketing Executive at Resolute DTF — previously freelance graphic designer, web designer and IT consultant. Full history on the downloadable CV.</p></noscript>
+      <div id="exp-education" class="exp-education"></div>
+      <div class="exp-actions">
+        <a class="btn btn-primary btn-sm" href="/assets/benjamin-wild-cv.pdf" download><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-download" viewBox="0 0 16 16"> <path d="M.5 9.9a.5.5 0 0 1 .5.5v2.5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-2.5a.5.5 0 0 1 1 0v2.5a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2v-2.5a.5.5 0 0 1 .5-.5"/> <path d="M7.646 11.854a.5.5 0 0 0 .708 0l3-3a.5.5 0 0 0-.708-.708L8.5 10.293V1.5a.5.5 0 0 0-1 0v8.793L5.354 8.146a.5.5 0 1 0-.708.708z"/></svg> Download CV (PDF)</a>
+        <a class="btn btn-outline btn-sm" href="https://www.linkedin.com/in/iambenjaminwild/" target="_blank" rel="noopener me"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-linkedin" viewBox="0 0 16 16"> <path d="M0 1.146C0 .513.526 0 1.175 0h13.65C15.474 0 16 .513 16 1.146v13.708c0 .633-.526 1.146-1.175 1.146H1.175C.526 16 0 15.487 0 14.854zm4.943 12.248V6.169H2.542v7.225zm-1.2-8.212c.837 0 1.358-.554 1.358-1.248-.015-.709-.52-1.248-1.342-1.248S2.4 3.226 2.4 3.934c0 .694.521 1.248 1.327 1.248zm4.908 8.212V9.359c0-.216.016-.432.08-.586.173-.431.568-.878 1.232-.878.869 0 1.216.662 1.216 1.634v3.865h2.401V9.25c0-2.22-1.184-3.252-2.764-3.252-1.274 0-1.845.7-2.165 1.193v.025h-.016l.016-.025V6.169h-2.4c.03.678 0 7.225 0 7.225z"/></svg> Connect on LinkedIn</a>
+      </div>
+    </section>
+
+    <section class="section container" id="labs" aria-labelledby="labs-heading">
+      <h2 id="labs-heading">Labs</h2>
+      <p class="section-intro">Software side-projects — practical tools I design and build for myself and the community.</p>
+      <div id="labs-grid" class="project-grid"></div>
+    </section>
+
+    <section class="section container" id="gallery" aria-labelledby="gallery-heading" hidden>
+      <h2 id="gallery-heading">Gallery</h2>
+      <div id="gallery-grid" class="gallery-grid"></div>
     </section>
 
     <section class="section container" id="about" aria-labelledby="about-heading">
       <h2 id="about-heading">About me</h2>
       <div class="about-grid">
         <div class="about-copy">
-          <p>I&rsquo;m a Marketing Executive at Resolute DTF and have freelanced in graphic and web design since 2018. Day to day I work across DTF and UV DTF print, brand and artwork — and on the side I build the software I wish existed: self-hosted infrastructure, automation and practical tools that solve real business problems.</p>
+          <p>I&rsquo;m a freelance graphic designer based in Chesterfield, working across branding, print and web since 2013 — currently Marketing Executive at Resolute DTF, where I get hands-on with DTF and UV DTF print every day. Alongside the design work I&rsquo;ve spent over a decade helping people and small businesses with their technology: repairs, troubleshooting and advice for computers, phones, tablets and networks.</p>
           <a class="btn btn-outline" href="https://www.linkedin.com/in/iambenjaminwild/" target="_blank" rel="noopener me"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-linkedin" viewBox="0 0 16 16"> <path d="M0 1.146C0 .513.526 0 1.175 0h13.65C15.474 0 16 .513 16 1.146v13.708c0 .633-.526 1.146-1.175 1.146H1.175C.526 16 0 15.487 0 14.854zm4.943 12.248V6.169H2.542v7.225zm-1.2-8.212c.837 0 1.358-.554 1.358-1.248-.015-.709-.52-1.248-1.342-1.248S2.4 3.226 2.4 3.934c0 .694.521 1.248 1.327 1.248zm4.908 8.212V9.359c0-.216.016-.432.08-.586.173-.431.568-.878 1.232-.878.869 0 1.216.662 1.216 1.634v3.865h2.401V9.25c0-2.22-1.184-3.252-2.764-3.252-1.274 0-1.845.7-2.165 1.193v.025h-.016l.016-.025V6.169h-2.4c.03.678 0 7.225 0 7.225z"/></svg> Connect on LinkedIn</a>
         </div>
         <figure class="about-photo">
