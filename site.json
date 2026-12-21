@@ -1,3 +1,24 @@
 {
-  "availability": "Available on request"
+  "availability": "Available on request",
+  "theme": {
+    "dark": {
+      "accent": "#38bdf8",
+      "accent2": "#a5d8ff",
+      "bg": "#0c1220",
+      "card": "#141b2d",
+      "text": "#e8f1fb",
+      "muted": "#9db1c7",
+      "border": "#233047"
+    },
+    "light": {
+      "accent": "#0369a1",
+      "accent2": "#38bdf8",
+      "bg": "#f2f8fd",
+      "card": "#ffffff",
+      "text": "#14202e",
+      "muted": "#4a6076",
+      "border": "#d7e6f2"
+    },
+    "radius": "16px"
+  }
 }

@@ -64,7 +64,7 @@ export async function sessionEmail(request, env) {
       return email === DEFAULT_EMAIL ? email : null;
     }
     const u = users.find(x => x.email.toLowerCase() === email.toLowerCase());
-    if (!u) return null;
+    if (!u || u.disabled) return null;
     if (u.pwAt && iat < u.pwAt) return null;
     return email;
   } catch {

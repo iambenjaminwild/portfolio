@@ -92,51 +92,207 @@
 
   var heroInits = [];
 
+  var SECTION_ORDER = ["work", "services", "experience", "labs", "gallery", "about", "contact"];
+
+  // normalise sections config — accepts the new ordered array or the
+  // legacy { id: bool } map + headings object
+  function normalizeSections(p) {
+    if (Array.isArray(p.sections)) return p.sections;
+    if (p.sections && typeof p.sections === "object") {
+      return SECTION_ORDER.map(function (id) {
+        return {
+          id: id,
+          visible: !!p.sections[id],
+          title: (p.headings || {})[id],
+        };
+      });
+    }
+    return null;
+  }
+
+  function hiddenSectionIds(sections) {
+    var hidden = {};
+    (sections || []).forEach(function (s) { if (s.visible === false) hidden[s.id] = true; });
+    return hidden;
+  }
+
+  function applySections(sections) {
+    if (!sections || !document.querySelector(".hero")) return;
+    var hiddenIds = hiddenSectionIds(sections);
+    sections.forEach(function (s) {
+      var el = document.getElementById(s.id);
+      if (el) el.hidden = s.visible === false;
+      if (s.title) {
+        var h = document.getElementById(s.id + "-heading");
+        if (h) h.textContent = s.title;
+      }
+    });
+    // ordering: reposition configured sections inside <main>
+    var main = document.getElementById("main");
+    if (main) {
+      sections.forEach(function (s) {
+        var el = document.getElementById(s.id);
+        if (el && el.parentNode === main) main.appendChild(el);
+      });
+    }
+  }
+
+  function applyNav(nav, sections) {
+    var ul = document.getElementById("nav-links");
+    if (!ul || !Array.isArray(nav)) return;
+    var onHome = !!document.querySelector(".hero");
+    var hiddenIds = hiddenSectionIds(sections);
+    ul.innerHTML = "";
+    nav.forEach(function (l) {
+      if (!l || !l.label || !l.href || l.visible === false) return;
+      var href = l.href;
+      var anchor = href.charAt(0) === "#" ? href.slice(1) : null;
+      if (anchor && hiddenIds[anchor]) return;
+      if (anchor && !onHome) href = "/" + href;
+      var li = document.createElement("li");
+      var a = document.createElement("a");
+      a.href = href;
+      a.textContent = l.label;
+      if (l.cta) a.className = "nav-cta";
+      if (l.newTab) { a.target = "_blank"; a.rel = "noopener"; }
+      li.appendChild(a);
+      ul.appendChild(li);
+    });
+  }
+
+  function applyFooter(footer) {
+    var el = document.querySelector(".site-footer .container");
+    if (!el || !footer || typeof footer !== "object") return;
+    el.innerHTML = "";
+    var cols = Array.isArray(footer.columns) ? footer.columns.filter(function (c) {
+      return c && (c.title || (Array.isArray(c.links) && c.links.length));
+    }) : [];
+    var social = Array.isArray(footer.social) ? footer.social.filter(function (l) {
+      return l && l.label && l.href;
+    }) : [];
+    if (cols.length || social.length) {
+      var grid = document.createElement("div");
+      grid.className = "footer-grid";
+      cols.slice(0, 4).forEach(function (c) {
+        var col = document.createElement("div");
+        if (c.title) {
+          var h = document.createElement("h3");
+          h.className = "footer-col-title";
+          h.textContent = c.title;
+          col.appendChild(h);
+        }
+        var ul = document.createElement("ul");
+        ul.className = "footer-links";
+        (c.links || []).forEach(function (l) {
+          if (!l || !l.label || !l.href) return;
+          var li = document.createElement("li");
+          var a = document.createElement("a");
+          a.href = l.href;
+          a.textContent = l.label;
+          if (/^https?:/i.test(l.href)) { a.target = "_blank"; a.rel = "noopener"; }
+          li.appendChild(a);
+          ul.appendChild(li);
+        });
+        col.appendChild(ul);
+        grid.appendChild(col);
+      });
+      if (social.length) {
+        var sc = document.createElement("div");
+        var sh = document.createElement("h3");
+        sh.className = "footer-col-title";
+        sh.textContent = "Follow";
+        sc.appendChild(sh);
+        var sul = document.createElement("ul");
+        sul.className = "footer-links";
+        social.forEach(function (l) {
+          var li = document.createElement("li");
+          var a = document.createElement("a");
+          a.href = l.href;
+          a.textContent = l.label;
+          a.target = "_blank";
+          a.rel = "noopener";
+          li.appendChild(a);
+          sul.appendChild(li);
+        });
+        sc.appendChild(sul);
+        grid.appendChild(sc);
+      }
+      el.appendChild(grid);
+    }
+    var legal = document.createElement("p");
+    legal.className = "footer-legal";
+    legal.innerHTML = footer.legal ||
+      "&copy; <span id=\"year\">" + new Date().getFullYear() + "</span> Benjamin Wild";
+    el.appendChild(legal);
+  }
+
+  var THEME_VARS = ["accent", "accent2", "bg", "card", "text", "muted", "border"];
+
+  function applyTheme(theme) {
+    if (!theme || typeof theme !== "object") return;
+    var css = "";
+    ["dark", "light"].forEach(function (mode) {
+      var t = theme[mode];
+      if (!t) return;
+      var decls = [];
+      THEME_VARS.forEach(function (k) {
+        var v = t[k];
+        if (v && /^#[0-9a-fA-F]{3,8}$/.test(v)) {
+          decls.push("--" + (k === "accent2" ? "accent-2" : k) + ":" + v);
+        }
+      });
+      if (decls.length) css += ':root[data-theme="' + mode + '"]{' + decls.join(";") + "}";
+    });
+    if (theme.radius && /^\d+(\.\d+)?px$/.test(theme.radius)) {
+      css += ":root{--radius:" + theme.radius + "}";
+    }
+    if (!css) return;
+    var st = document.createElement("style");
+    st.id = "cms-theme";
+    st.textContent = css;
+    document.head.appendChild(st);
+  }
+
   function applyPageConfig() {
-    if (!document.querySelector(".hero")) return Promise.resolve();
-    return fetchContent("pages", "pages.json")
-      .then(function (p) {
-        if (!p || typeof p !== "object") return;
-        // section visibility
-        if (p.sections) {
-          Object.keys(p.sections).forEach(function (id) {
-            if (p.sections[id]) return;
-            var sec = document.getElementById(id);
-            if (sec) sec.hidden = true;
-            document.querySelectorAll('a[href="#' + id + '"], a[href="/#' + id + '"]').forEach(function (a) {
-              var li = a.closest("li");
-              if (li) li.hidden = true; else a.hidden = true;
-            });
-          });
+    return Promise.all([
+      fetchContent("pages", "pages.json"),
+      fetchContent("site", "site.json"),
+    ]).then(function (res) {
+      var p = res[0], site = res[1];
+      if (site && site.theme) applyTheme(site.theme);
+      if (!p || typeof p !== "object") return;
+      var sections = normalizeSections(p);
+      applyNav(p.nav, sections);
+      applyFooter(p.footer);
+      if (!document.querySelector(".hero")) return;
+      applySections(sections);
+      // hero text overrides
+      if (p.hero) {
+        var lines = document.querySelectorAll(".tech-text");
+        if (p.hero.line1 && lines[0]) lines[0].dataset.text = p.hero.line1;
+        if (p.hero.line2 && lines[1]) lines[1].dataset.text = p.hero.line2;
+        var h1 = document.getElementById("hero-heading");
+        if (h1 && (p.hero.line1 || p.hero.line2)) {
+          h1.textContent = (p.hero.line1 || "") + " " + (p.hero.line2 || "");
         }
-        // hero text overrides
-        if (p.hero) {
-          var lines = document.querySelectorAll(".tech-text");
-          if (p.hero.line1 && lines[0]) lines[0].dataset.text = p.hero.line1;
-          if (p.hero.line2 && lines[1]) lines[1].dataset.text = p.hero.line2;
-          var h1 = document.getElementById("hero-heading");
-          if (h1 && (p.hero.line1 || p.hero.line2)) {
-            h1.textContent = (p.hero.line1 || "") + " " + (p.hero.line2 || "");
-          }
-          if (p.hero.subline) {
-            var sub = document.querySelector(".hero-sub");
-            if (sub) sub.textContent = p.hero.subline;
-          }
+        if (p.hero.subline) {
+          var sub = document.querySelector(".hero-sub");
+          if (sub) sub.textContent = p.hero.subline;
         }
-        // meta description
-        if (p.meta && p.meta.description) {
-          var md = document.querySelector('meta[name="description"]');
-          if (md) md.setAttribute("content", p.meta.description);
-        }
-        // section headings
-        if (p.headings) {
-          Object.keys(p.headings).forEach(function (id) {
-            var h = document.getElementById(id + "-heading");
-            if (h) h.textContent = p.headings[id];
-          });
-        }
-      })
-      .catch(function () {});
+      }
+      // meta description
+      if (p.meta && p.meta.description) {
+        var md = document.querySelector('meta[name="description"]');
+        if (md) md.setAttribute("content", p.meta.description);
+      }
+      // legacy headings map still honoured
+      if (p.headings && !Array.isArray(p.sections)) {
+        Object.keys(p.headings).forEach(function (id) {
+          var h = document.getElementById(id + "-heading");
+          if (h) h.textContent = p.headings[id];
+        });
+      }
+    }).catch(function () {});
   }
 
   function initHeroText() {
@@ -553,7 +709,9 @@
   var gallerySection = document.getElementById("gallery");
   var galleryGrid = document.getElementById("gallery-grid");
   if (gallerySection && galleryGrid) {
-    fetchContent("gallery", "gallery.json")
+    fetch("/api/gallery").then(function (r) { return r.ok ? r.json() : { images: [] }; })
+      .then(function (d) { return d.images && d.images.length ? d.images : fetchContent("gallery", "gallery.json"); })
+      .catch(function () { return fetchContent("gallery", "gallery.json"); })
       .then(function (items) {
         if (!Array.isArray(items) || !items.length) return;
         items.forEach(function (g) {
@@ -583,7 +741,9 @@
   if (postList) {
     fetchContent("posts", "posts.json")
       .then(function (posts) {
-        if (Array.isArray(posts)) posts = posts.filter(function (p) { return !p.draft; });
+        if (Array.isArray(posts)) posts = posts.filter(function (p) {
+          return !p.draft && p.status !== "draft";
+        });
         if (!Array.isArray(posts) || !posts.length) {
           postList.innerHTML = '<p class="noscript-projects">No posts yet — check back soon.</p>';
           return;

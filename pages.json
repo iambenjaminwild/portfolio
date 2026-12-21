@@ -1,12 +1,45 @@
 {
-  "sections": {
-    "work": true,
-    "services": true,
-    "experience": true,
-    "labs": true,
-    "gallery": false,
-    "about": true,
-    "contact": true
+  "sections": [
+    { "id": "work", "title": "Design work", "visible": true },
+    { "id": "services", "title": "Services", "visible": true },
+    { "id": "experience", "title": "Experience", "visible": true },
+    { "id": "labs", "title": "Labs", "visible": true },
+    { "id": "gallery", "title": "Gallery", "visible": false },
+    { "id": "about", "title": "About me", "visible": true },
+    { "id": "contact", "title": "Contact", "visible": true }
+  ],
+  "nav": [
+    { "label": "Work", "href": "#work", "visible": true },
+    { "label": "Services", "href": "#services", "visible": true },
+    { "label": "Experience", "href": "#experience", "visible": true },
+    { "label": "Blog", "href": "/blog", "visible": true },
+    { "label": "About", "href": "#about", "visible": true },
+    { "label": "Contact", "href": "#contact", "visible": true, "cta": true }
+  ],
+  "footer": {
+    "legal": "",
+    "columns": [
+      {
+        "title": "Explore",
+        "links": [
+          { "label": "Design work", "href": "/#work" },
+          { "label": "Services", "href": "/#services" },
+          { "label": "Experience", "href": "/#experience" },
+          { "label": "Blog", "href": "/blog" }
+        ]
+      },
+      {
+        "title": "Contact",
+        "links": [
+          { "label": "hello@benjaminwild.co.uk", "href": "mailto:hello@benjaminwild.co.uk" },
+          { "label": "LinkedIn", "href": "https://www.linkedin.com/in/benjamin-wild-67311795/" }
+        ]
+      }
+    ],
+    "social": [
+      { "label": "LinkedIn", "href": "https://www.linkedin.com/in/benjamin-wild-67311795/" },
+      { "label": "GitHub", "href": "https://github.com/iambenjaminwild" }
+    ]
   },
   "hero": {
     "line1": "Graphic design,",
@@ -15,14 +48,5 @@
   },
   "meta": {
     "description": "Benjamin Wild — freelance graphic designer in Chesterfield, UK. Branding, DTF/UV DTF artwork and print-ready design, plus hands-on technical support and web design."
-  },
-  "headings": {
-    "work": "Design work",
-    "services": "Services",
-    "experience": "Experience",
-    "labs": "Labs",
-    "gallery": "Gallery",
-    "about": "About me",
-    "contact": "Contact"
   }
 }

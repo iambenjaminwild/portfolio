@@ -44,8 +44,30 @@ export async function onRequestGet(context) {
     type: k.metadata?.type || "application/octet-stream",
     size: k.metadata?.size || 0,
     uploaded: k.metadata?.uploaded || null,
+    gallery: !!k.metadata?.gallery,
+    caption: k.metadata?.caption || "",
+    alt: k.metadata?.alt || "",
   }));
   return json({ files });
+}
+
+// PUT /api/media { name, gallery, caption, alt } — update file metadata
+// without re-uploading the bytes.
+export async function onRequestPut(context) {
+  if (!(await authed(context))) return json({ error: "Unauthorized" }, 401);
+  if (!context.env.CMS) return json({ error: "Storage not configured" }, 503);
+  let body;
+  try { body = await context.request.json(); } catch { return json({ error: "Invalid request" }, 400); }
+  const name = (body.name || "").toString();
+  if (!NAME_RE.test(name)) return json({ error: "Missing name." }, 400);
+  const { value, metadata } = await context.env.CMS.getWithMetadata("media:" + name);
+  if (value === null) return json({ error: "File not found." }, 404);
+  const meta = metadata || {};
+  if (body.gallery !== undefined) meta.gallery = !!body.gallery;
+  if (body.caption !== undefined) meta.caption = String(body.caption).slice(0, 200);
+  if (body.alt !== undefined) meta.alt = String(body.alt).slice(0, 200);
+  await context.env.CMS.put("media:" + name, value, { metadata: meta });
+  return json({ ok: true });
 }
 
 export async function onRequestPost(context) {

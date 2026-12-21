@@ -35,7 +35,13 @@ export async function onRequestGet(context) {
   const users = normalize(await getUsers(context.env));
   // bootstrap: no users yet -> show the default admin
   const list = users.length
-    ? users.map(u => ({ email: u.email, role: u.role || "editor", created: u.created }))
+    ? users.map(u => ({
+        email: u.email,
+        role: u.role || "editor",
+        created: u.created,
+        lastLogin: u.lastLogin || null,
+        disabled: !!u.disabled,
+      }))
     : [{ email: DEFAULT_EMAIL, role: "owner", bootstrap: true }];
   return json({ users: list, me });
 }
@@ -73,9 +79,21 @@ export async function onRequestPut(context) {
   let body;
   try { body = await context.request.json(); } catch { return json({ error: "Invalid request" }, 400); }
   const email = (body.email || "").toString().trim().toLowerCase();
+  const users = normalize(await getUsers(context.env));
+  // enable/disable toggle — owner only, can't touch self or owner
+  if (typeof body.disabled === "boolean") {
+    if (!isOwner(users, me)) return json({ error: "Only the owner can disable users." }, 403);
+    const target = users.find(x => x.email.toLowerCase() === email);
+    if (!target) return json({ error: "User not found." }, 404);
+    if (email === me || target.role === "owner") {
+      return json({ error: "That account can't be disabled." }, 400);
+    }
+    target.disabled = body.disabled; // sessionEmail rejects disabled users
+    await saveUsers(context.env, users);
+    return json({ ok: true });
+  }
   const password = (body.password || "").toString();
   if (password.length < 8) return json({ error: "Password must be at least 8 characters." }, 400);
-  const users = normalize(await getUsers(context.env));
   // you can always change your own password; changing someone else's
   // requires owner. Bootstrap login counts as owner.
   if (email !== me && !isOwner(users, me)) {

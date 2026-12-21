@@ -3,12 +3,55 @@
 
   /* ---------- content schemas ---------- */
 
+  // default theme tokens (mirror styles.css) — merged in when a saved
+  // site doc predates the theme manager
+  var DEFAULT_THEME = {
+    dark: { accent: "#38bdf8", accent2: "#a5d8ff", bg: "#0c1220", card: "#141b2d", text: "#e8f1fb", muted: "#9db1c7", border: "#233047" },
+    light: { accent: "#0369a1", accent2: "#38bdf8", bg: "#f2f8fd", card: "#ffffff", text: "#14202e", muted: "#4a6076", border: "#d7e6f2" },
+    radius: "16px",
+  };
+
   var SECTION_DEFS = {
     site: {
-      label: "Site",
+      label: "Site Settings",
       single: true,
-      fields: [
-        { key: "availability", label: "Availability line (hero pill)", type: "text" },
+      groups: [
+        {
+          title: "General",
+          fields: [
+            { key: "availability", label: "Availability line (hero pill)", type: "text" },
+          ],
+        },
+        {
+          title: "Theme — dark mode tokens",
+          fields: [
+            { key: "theme.dark.accent", label: "Accent", type: "color" },
+            { key: "theme.dark.accent2", label: "Accent (secondary)", type: "color" },
+            { key: "theme.dark.bg", label: "Background", type: "color" },
+            { key: "theme.dark.card", label: "Card", type: "color" },
+            { key: "theme.dark.text", label: "Text", type: "color" },
+            { key: "theme.dark.muted", label: "Muted text", type: "color" },
+            { key: "theme.dark.border", label: "Border", type: "color" },
+          ],
+        },
+        {
+          title: "Theme — light mode tokens",
+          fields: [
+            { key: "theme.light.accent", label: "Accent", type: "color" },
+            { key: "theme.light.accent2", label: "Accent (secondary)", type: "color" },
+            { key: "theme.light.bg", label: "Background", type: "color" },
+            { key: "theme.light.card", label: "Card", type: "color" },
+            { key: "theme.light.text", label: "Text", type: "color" },
+            { key: "theme.light.muted", label: "Muted text", type: "color" },
+            { key: "theme.light.border", label: "Border", type: "color" },
+          ],
+        },
+        {
+          title: "Theme — shape",
+          fields: [
+            { key: "theme.radius", label: "Corner radius (e.g. 16px)", type: "text" },
+          ],
+        },
       ],
     },
     pages: {
@@ -16,15 +59,25 @@
       single: true,
       groups: [
         {
-          title: "Section visibility",
+          title: "Navigation",
           fields: [
-            { key: "sections.work", label: "Design work", type: "checkbox" },
-            { key: "sections.services", label: "Services", type: "checkbox" },
-            { key: "sections.experience", label: "Experience", type: "checkbox" },
-            { key: "sections.labs", label: "Labs", type: "checkbox" },
-            { key: "sections.gallery", label: "Gallery", type: "checkbox" },
-            { key: "sections.about", label: "About", type: "checkbox" },
-            { key: "sections.contact", label: "Contact", type: "checkbox" },
+            { key: "nav", label: "Menu links (top to bottom = left to right)", type: "rows", rowFields: [
+              { key: "label", label: "Label", type: "text" },
+              { key: "href", label: "URL (#section, /page or https://)", type: "text" },
+              { key: "visible", label: "Show", type: "checkbox", defaultChecked: true },
+              { key: "newTab", label: "New tab", type: "checkbox" },
+              { key: "cta", label: "Button style", type: "checkbox" },
+            ]},
+          ],
+        },
+        {
+          title: "Homepage sections (order, heading, visibility)",
+          fields: [
+            { key: "sections", label: "", type: "rows", rowFields: [
+              { key: "id", label: "Section", type: "readonly" },
+              { key: "title", label: "Heading", type: "text" },
+              { key: "visible", label: "Show", type: "checkbox", defaultChecked: true },
+            ], noAdd: true },
           ],
         },
         {
@@ -42,15 +95,14 @@
           ],
         },
         {
-          title: "Section headings",
+          title: "Footer",
           fields: [
-            { key: "headings.work", label: "Work", type: "text" },
-            { key: "headings.services", label: "Services", type: "text" },
-            { key: "headings.experience", label: "Experience", type: "text" },
-            { key: "headings.labs", label: "Labs", type: "text" },
-            { key: "headings.gallery", label: "Gallery", type: "text" },
-            { key: "headings.about", label: "About", type: "text" },
-            { key: "headings.contact", label: "Contact", type: "text" },
+            { key: "footer.columns", label: "Link columns (up to 4)", type: "rows", rowTitle: "column", rowFields: [
+              { key: "title", label: "Column title", type: "text" },
+              { key: "links", label: "Links — one per line: Label — URL", type: "links" },
+            ], maxRows: 4 },
+            { key: "footer.social", label: "Social links — one per line: Label — URL", type: "links" },
+            { key: "footer.legal", label: "Legal line (blank = automatic © year)", type: "text" },
           ],
         },
       ],
@@ -117,20 +169,21 @@
         { key: "title", label: "Title", type: "text" },
         { key: "date", label: "Date (e.g. Jan 2026)", type: "text" },
         { key: "slug", label: "Slug (optional)", type: "text" },
+        { key: "status", label: "Status", type: "select", options: ["published", "draft"] },
+        { key: "cover", label: "Cover image (path or /api/media/ URL)", type: "text" },
+        { key: "tags", label: "Tags (comma separated)", type: "csv" },
         { key: "excerpt", label: "Excerpt", type: "textarea" },
-        { key: "body", label: "Post body", type: "textarea", rows: 10 },
-        { key: "draft", label: "Draft (hidden)", type: "checkbox" },
+        { key: "body", label: "Post body", type: "body" },
       ],
     },
   };
 
   var MENU = [
     { id: "dashboard", label: "Dashboard" },
-    { id: "site", label: "Site" },
+    { id: "site", label: "Site Settings" },
     { id: "pages", label: "Pages" },
     { id: "projects", label: "Work & Labs" },
     { id: "experience", label: "Experience" },
-    { id: "gallery", label: "Gallery" },
     { id: "posts", label: "Blog" },
     { id: "media", label: "Media" },
     { id: "users", label: "Users" },
@@ -258,6 +311,18 @@
   });
 
   /* ---------- app boot + menu ---------- */
+
+  var at = $("admin-theme-btn");
+  if (at) {
+    var cur = document.documentElement.dataset.theme === "light" ? "light" : "dark";
+    at.textContent = cur === "light" ? "Dark mode" : "Light mode";
+    at.addEventListener("click", function () {
+      var next = document.documentElement.dataset.theme === "light" ? "dark" : "light";
+      document.documentElement.dataset.theme = next;
+      try { localStorage.setItem("bw-admin-theme", next); } catch (e) {}
+      at.textContent = next === "light" ? "Dark mode" : "Light mode";
+    });
+  }
 
   function boot() {
     showLoginDone();
@@ -420,9 +485,29 @@
     var list = $("admin-list");
     list.innerHTML = "";
     var sec = SECTION_DEFS[state.view];
+    list.closest(".admin-editor").classList.toggle("single", !!sec.single);
     if (sec.single) { list.hidden = true; return; }
     list.hidden = false;
+    // Work & Labs gets filter chips (All / Work / Labs)
+    if (state.view === "projects") {
+      var filt = document.createElement("div");
+      filt.className = "list-filters";
+      [["all", "All"], ["work", "Work"], ["lab", "Labs"]].forEach(function (pr) {
+        var c = document.createElement("button");
+        c.type = "button";
+        c.className = "chip" + ((state.listFilter || "all") === pr[0] ? " active" : "");
+        c.textContent = pr[1];
+        c.addEventListener("click", function () {
+          state.listFilter = pr[0];
+          renderList();
+        });
+        filt.appendChild(c);
+      });
+      list.appendChild(filt);
+    }
     items().forEach(function (it, i) {
+      if (state.view === "projects" && (state.listFilter || "all") !== "all"
+          && (it.section || "work") !== state.listFilter) return;
       var b = document.createElement("button");
       b.type = "button";
       b.className = "admin-item" + (i === state.sel ? " active" : "");
@@ -452,21 +537,172 @@
     }
   }
 
+  /* minimal markdown for the blog Write/Preview toggle */
+  function mdLite(src) {
+    var esc = function (t) {
+      return t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    };
+    var inline = function (t) {
+      return esc(t)
+        .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+        .replace(/\[([^\]]+)\]\((https?:[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
+    };
+    var out = [], list = null;
+    src.split("\n").forEach(function (line) {
+      var t = line.trim();
+      if (t.slice(0, 2) === "- ") {
+        if (!list) { list = document.createElement("ul"); out.push(list); }
+        var li = document.createElement("li");
+        li.innerHTML = inline(t.slice(2));
+        list.appendChild(li);
+        return;
+      }
+      list = null;
+      if (!t) return;
+      if (t.slice(0, 3) === "###" || t.slice(0, 2) === "##" || t.slice(0, 1) === "#") {
+        var h = document.createElement("h3");
+        h.innerHTML = inline(t.replace(/^#+\s*/, ""));
+        out.push(h);
+        return;
+      }
+      var p = document.createElement("p");
+      p.innerHTML = inline(t);
+      out.push(p);
+    });
+    return out;
+  }
+
+  /* row editor: array of objects with sub-fields, add/remove/reorder */
+  function rowsEl(f, value) {
+    var box = document.createElement("div");
+    box.className = "rows-field";
+    box.dataset.key = f.key;
+    box.dataset.ftype = "rows";
+    var rows = Array.isArray(value) ? value : [];
+
+    function rowEl(row, idx) {
+      var d = document.createElement("div");
+      d.className = "row-item";
+      (f.rowFields || []).forEach(function (rf) {
+        var cell = document.createElement("label");
+        cell.className = "row-cell" + (rf.type === "checkbox" ? " row-check" : "");
+        var cap = document.createElement("span");
+        cap.className = "row-cell-label";
+        cap.textContent = rf.label;
+        cell.appendChild(cap);
+        var inp;
+        if (rf.type === "readonly") {
+          inp = document.createElement("input");
+          inp.type = "text";
+          inp.readOnly = true;
+          inp.value = row[rf.key] || "";
+        } else if (rf.type === "checkbox") {
+          inp = document.createElement("input");
+          inp.type = "checkbox";
+          inp.checked = row[rf.key] === undefined ? !!rf.defaultChecked : !!row[rf.key];
+        } else if (rf.type === "lines" || rf.type === "links") {
+          inp = document.createElement("textarea");
+          inp.rows = 3;
+          var v = row[rf.key];
+          if (rf.type === "links" && Array.isArray(v)) {
+            v = v.map(function (l) {
+              return typeof l === "object" ? [l.label, l.href].filter(Boolean).join(" — ") : l;
+            });
+          }
+          inp.value = Array.isArray(v) ? v.join("\n") : (v || "");
+        } else {
+          inp = document.createElement("input");
+          inp.type = "text";
+          inp.value = row[rf.key] || "";
+        }
+        inp.dataset.rkey = rf.key;
+        inp.dataset.rtype = rf.type;
+        cell.appendChild(inp);
+        d.appendChild(cell);
+      });
+      var tools = document.createElement("div");
+      tools.className = "row-tools";
+      if (!f.noReorder) {
+        var up = document.createElement("button");
+        up.type = "button";
+        up.className = "btn btn-ghost btn-sm";
+        up.textContent = "↑";
+        up.title = "Move up";
+        up.addEventListener("click", function () {
+          var p = d.previousElementSibling;
+          if (p) { d.parentNode.insertBefore(d, p); markDirty(); }
+        });
+        tools.appendChild(up);
+        var dn = document.createElement("button");
+        dn.type = "button";
+        dn.className = "btn btn-ghost btn-sm";
+        dn.textContent = "↓";
+        dn.title = "Move down";
+        dn.addEventListener("click", function () {
+          var n = d.nextElementSibling;
+          if (n && n.classList.contains("row-item")) { d.parentNode.insertBefore(n, d); markDirty(); }
+        });
+        tools.appendChild(dn);
+      }
+      if (!f.noAdd) {
+        var rm = document.createElement("button");
+        rm.type = "button";
+        rm.className = "btn btn-ghost btn-sm danger-text";
+        rm.textContent = "×";
+        rm.title = "Remove row";
+        rm.addEventListener("click", function () { d.remove(); markDirty(); });
+        tools.appendChild(rm);
+      }
+      d.appendChild(tools);
+      return d;
+    }
+
+    var list = document.createElement("div");
+    list.className = "row-list";
+    rows.forEach(function (r, i) { list.appendChild(rowEl(r || {}, i)); });
+    box.appendChild(list);
+
+    if (!f.noAdd) {
+      var add = document.createElement("button");
+      add.type = "button";
+      add.className = "btn btn-outline btn-sm";
+      add.textContent = "+ Add " + (f.rowTitle || "row");
+      add.addEventListener("click", function () {
+        if (f.maxRows && list.querySelectorAll(".row-item").length >= f.maxRows) return;
+        list.appendChild(rowEl({}, 0));
+        markDirty();
+      });
+      box.appendChild(add);
+    }
+    box.addEventListener("input", markDirty);
+    box.addEventListener("change", markDirty);
+    return box;
+  }
+
   function fieldEl(f, value) {
     var wrap = document.createElement("div");
-    wrap.className = "field";
-    var label = document.createElement("label");
+    wrap.className = "field" + (f.type === "rows" ? " field-rows" : "");
     var id = "f-" + f.key.replace(/\./g, "-");
-    label.setAttribute("for", id);
-    label.textContent = f.label;
-    wrap.appendChild(label);
+    if (f.label) {
+      var label = document.createElement("label");
+      label.setAttribute("for", id);
+      label.textContent = f.label;
+      wrap.appendChild(label);
+    }
+    if (f.type === "rows") {
+      wrap.appendChild(rowsEl(f, value));
+      return wrap;
+    }
     var el;
-    if (f.type === "textarea" || f.type === "lines" || f.type === "edu") {
+    if (f.type === "textarea" || f.type === "lines" || f.type === "edu" || f.type === "links" || f.type === "body") {
       el = document.createElement("textarea");
-      el.rows = f.rows || 4;
+      el.rows = f.rows || (f.type === "body" ? 10 : 4);
       if (f.type === "lines") value = Array.isArray(value) ? value.join("\n") : "";
       else if (f.type === "edu") value = Array.isArray(value) ? value.map(function (e) {
         return [e.title, e.org, e.dates].filter(Boolean).join(" — ");
+      }).join("\n") : "";
+      else if (f.type === "links") value = Array.isArray(value) ? value.map(function (l) {
+        return [l.label, l.href].filter(Boolean).join(" — ");
       }).join("\n") : "";
       el.value = value || "";
     } else {
@@ -484,13 +720,44 @@
         opt.textContent = o;
         el.appendChild(opt);
       });
+      // posts: status maps onto legacy draft flag
+      if (f.key === "status" && value === undefined) value = "published";
       el.value = value || f.options[0];
     }
     el.id = id;
     el.dataset.key = f.key;
     el.dataset.ftype = f.type;
     wrap.appendChild(el);
-    if (f.key === "image" || f.key === "src") {
+
+    // colour token: hex text input + swatch picker that fills it
+    if (f.type === "color") {
+      wrap.classList.add("field-color");
+      var sw = document.createElement("input");
+      sw.type = "color";
+      sw.className = "color-swatch";
+      sw.value = /^#[0-9a-fA-F]{6}$/.test(el.value) ? el.value : "#888888";
+      sw.addEventListener("input", function () {
+        el.value = sw.value;
+        markDirty();
+        updateContrast();
+      });
+      el.addEventListener("input", function () {
+        if (/^#[0-9a-fA-F]{6}$/.test(el.value)) sw.value = el.value;
+        updateContrast();
+      });
+      wrap.appendChild(sw);
+    }
+
+    // image-type fields: live preview + pick-from-media button
+    if (f.key === "image" || f.key === "src" || f.key === "cover") {
+      var tools = document.createElement("div");
+      tools.className = "img-tools";
+      var pick = document.createElement("button");
+      pick.type = "button";
+      pick.className = "btn btn-outline btn-sm";
+      pick.textContent = "Pick from media";
+      pick.addEventListener("click", function () { openMediaPicker(el); });
+      tools.appendChild(pick);
       var pv = document.createElement("img");
       pv.className = "img-preview";
       pv.alt = "";
@@ -502,7 +769,31 @@
       };
       el.addEventListener("input", sync);
       sync();
-      wrap.appendChild(pv);
+      tools.appendChild(pv);
+      wrap.appendChild(tools);
+    }
+
+    // blog body: Write / Preview toggle
+    if (f.type === "body") {
+      var tog = document.createElement("button");
+      tog.type = "button";
+      tog.className = "btn btn-ghost btn-sm";
+      tog.textContent = "Preview";
+      var pane = document.createElement("div");
+      pane.className = "post-preview";
+      pane.hidden = true;
+      tog.addEventListener("click", function () {
+        var show = pane.hidden;
+        if (show) {
+          pane.innerHTML = "";
+          mdLite(el.value).forEach(function (n) { pane.appendChild(n); });
+        }
+        pane.hidden = !show;
+        el.hidden = show;
+        tog.textContent = show ? "Write" : "Preview";
+      });
+      wrap.appendChild(tog);
+      wrap.appendChild(pane);
     }
     return wrap;
   }
@@ -518,6 +809,12 @@
       state.editing = true;
       $("save-btn").hidden = false;
       var obj = state.data[state.view] || {};
+      if (state.view === "site") {
+        obj = Object.assign({}, obj);
+        obj.theme = Object.assign({}, JSON.parse(JSON.stringify(DEFAULT_THEME)), obj.theme);
+        obj.theme.dark = Object.assign({}, DEFAULT_THEME.dark, obj.theme.dark || {});
+        obj.theme.light = Object.assign({}, DEFAULT_THEME.light, obj.theme.light || {});
+      }
       (sec.groups || [{ title: null, fields: sec.fields }]).forEach(function (g) {
         if (g.title) {
           var h = document.createElement("h3");
@@ -528,7 +825,17 @@
         g.fields.forEach(function (f) {
           form.appendChild(fieldEl(f, getPath(obj, f.key)));
         });
+        if (/theme/.test(g.title || "")) {
+          // one shared contrast readout under the last theme group
+        }
       });
+      if (state.view === "site") {
+        var cn = document.createElement("p");
+        cn.id = "contrast-note";
+        cn.className = "muted contrast-note";
+        form.appendChild(cn);
+        updateContrast();
+      }
       return;
     }
     if (state.sel === "extras") {
@@ -559,10 +866,35 @@
       if (t === "checkbox") v = el.checked;
       else if (t === "csv") v = el.value.split(",").map(function (s) { return s.trim(); }).filter(Boolean);
       else if (t === "lines") v = el.value.split("\n").map(function (s) { return s.trim(); }).filter(Boolean);
+      else if (t === "links") v = el.value.split("\n").map(function (s) { return s.trim(); }).filter(Boolean).map(function (line) {
+        var parts = line.split(" — ").map(function (s) { return s.trim(); });
+        return { label: parts[0] || "", href: parts.slice(1).join(" — ") || "" };
+      });
       else if (t === "edu") v = el.value.split("\n").map(function (s) { return s.trim(); }).filter(Boolean).map(function (line) {
         var parts = line.split(" — ").map(function (s) { return s.trim(); });
         return { title: parts[0] || "", org: parts[1] || "", dates: parts[2] || "" };
       });
+      else if (t === "rows") {
+        v = [];
+        el.querySelectorAll(".row-item").forEach(function (row) {
+          var o = {};
+          row.querySelectorAll("[data-rkey]").forEach(function (ri) {
+            var rk = ri.dataset.rkey, rt = ri.dataset.rtype;
+            if (rt === "checkbox") o[rk] = ri.checked;
+            else if (rt === "lines") {
+              o[rk] = ri.value.split("\n").map(function (x) { return x.trim(); }).filter(Boolean);
+            }
+            else if (rt === "links") {
+              o[rk] = ri.value.split("\n").map(function (x) { return x.trim(); }).filter(Boolean).map(function (line) {
+                var parts = line.split(" — ").map(function (x) { return x.trim(); });
+                return { label: parts[0] || "", href: parts.slice(1).join(" — ") || "" };
+              });
+            }
+            else o[rk] = ri.value;
+          });
+          v.push(o);
+        });
+      }
       else v = el.value;
       setPath(out, k, v);
     });
@@ -632,42 +964,180 @@
     if (state.dirty) e.preventDefault();
   });
 
-  $("restore-btn").addEventListener("click", function () {
+  /* ---------- history drawer (revisions + reset) ---------- */
+
+  function fmtTs(ts) {
+    var d = new Date(ts);
+    var pad = function (n) { return String(n).padStart(2, "0"); };
+    return d.getDate() + "/" + (d.getMonth() + 1) + " " + pad(d.getHours()) + ":" + pad(d.getMinutes());
+  }
+
+  function reloadContent() {
+    return api("/api/cms").then(function (r) { return r.json(); }).then(function (data) {
+      state.data = data;
+      state.dirty = false;
+      renderList();
+      renderForm();
+    });
+  }
+
+  function openHistory() {
     var sec = SECTION_DEFS[state.view];
     if (!sec) return;
-    if (!confirmDiscard()) return;
-    api("/api/cms", {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ key: state.view, restore: true }),
-    }).then(function (r) { return r.json(); }).then(function (d) {
-      if (!d.ok) { note(d.error || "Nothing to restore.", "error"); return; }
-      note("Restored the previous version.", "success");
-      return api("/api/cms").then(function (r2) { return r2.json(); }).then(function (data) {
-        state.data = data;
-        renderList();
-        renderForm();
-      });
-    }).catch(function (e) { if (e.message !== "unauthorized") note("Network error.", "error"); });
+    var dr = $("history-drawer");
+    dr.hidden = false;
+    var body = $("history-body");
+    body.innerHTML = '<p class="muted">Loading…</p>';
+    api("/api/cms?revs=" + encodeURIComponent(state.view))
+      .then(function (r) { return r.json(); }).then(function (d) {
+        body.innerHTML = "";
+        if (!d.revs || !d.revs.length) {
+          body.innerHTML = '<p class="muted">No saved versions yet — the first save creates one.</p>';
+        } else {
+          d.revs.forEach(function (rev) {
+            var row = document.createElement("div");
+            row.className = "rev-row";
+            var t = document.createElement("span");
+            t.textContent = fmtTs(rev.ts);
+            row.appendChild(t);
+            var b = document.createElement("button");
+            b.type = "button";
+            b.className = "btn btn-outline btn-sm";
+            b.textContent = "Restore";
+            b.addEventListener("click", function () {
+              if (!confirm("Restore the version from " + fmtTs(rev.ts) + "?")) return;
+              api("/api/cms", {
+                method: "PUT",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ key: state.view, restore: rev.ts }),
+              }).then(function (r) { return r.json(); }).then(function (res) {
+                if (!res.ok) { note(res.error || "Restore failed.", "error"); return; }
+                note("Restored.", "success");
+                closeHistory();
+                reloadContent();
+              }).catch(function (e) { if (e.message !== "unauthorized") note("Network error.", "error"); });
+            });
+            row.appendChild(b);
+            body.appendChild(row);
+          });
+        }
+        var sep = document.createElement("hr");
+        sep.className = "drawer-sep";
+        body.appendChild(sep);
+        var rs = document.createElement("button");
+        rs.type = "button";
+        rs.className = "btn btn-outline btn-sm danger";
+        rs.textContent = "Reset to defaults";
+        rs.addEventListener("click", function () {
+          if (!confirm('Reset "' + sec.label + '" to the built-in defaults? Your saved changes for this section will be removed.')) return;
+          api("/api/cms?key=" + encodeURIComponent(state.view), { method: "DELETE" })
+            .then(function (r) {
+              if (!r.ok) { note("Reset failed.", "error"); return; }
+              note("Reset to defaults.", "success");
+              closeHistory();
+              reloadContent();
+            })
+            .catch(function (e) { if (e.message !== "unauthorized") note("Network error.", "error"); });
+        });
+        body.appendChild(rs);
+      }).catch(function () { body.innerHTML = '<p class="muted">Could not load history.</p>'; });
+  }
+
+  function closeHistory() { $("history-drawer").hidden = true; }
+
+  $("history-btn").addEventListener("click", function () {
+    if (SECTION_DEFS[state.view] && confirmDiscard()) openHistory();
+  });
+  $("history-close").addEventListener("click", closeHistory);
+  $("history-drawer").addEventListener("click", function (e) {
+    if (e.target === this) closeHistory();
   });
 
-  $("reset-btn").addEventListener("click", function () {
-    var sec = SECTION_DEFS[state.view];
-    if (!sec) return;
-    if (!confirm('Reset "' + sec.label + '" to the built-in defaults? Your saved changes for this section will be removed.')) return;
-    api("/api/cms?key=" + encodeURIComponent(state.view), { method: "DELETE" })
-      .then(function (r) {
-        if (!r.ok) { note("Reset failed.", "error"); return; }
-        note("Reset to defaults.", "success");
-        return api("/api/cms").then(function (r2) { return r2.json(); }).then(function (data) {
-          state.data = data;
-          state.dirty = false;
-          renderList();
-          renderForm();
+  /* ---------- media picker ---------- */
+
+  var pickerTarget = null;
+
+  function openMediaPicker(input) {
+    pickerTarget = input;
+    var pk = $("media-picker");
+    pk.hidden = false;
+    var grid = $("picker-grid");
+    grid.innerHTML = '<p class="muted">Loading…</p>';
+    api("/api/media").then(function (r) { return r.json(); }).then(function (d) {
+      grid.innerHTML = "";
+      if (!d.files.length) {
+        grid.innerHTML = '<p class="muted">No uploads yet — add images in the Media tab first.</p>';
+        return;
+      }
+      d.files.forEach(function (f) {
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "picker-item";
+        var img = document.createElement("img");
+        img.src = f.url;
+        img.alt = f.name;
+        img.loading = "lazy";
+        b.appendChild(img);
+        var nm = document.createElement("span");
+        nm.textContent = f.name;
+        b.appendChild(nm);
+        b.addEventListener("click", function () {
+          pickerTarget.value = f.url;
+          pickerTarget.dispatchEvent(new Event("input", { bubbles: true }));
+          $("media-picker").hidden = true;
         });
-      })
-      .catch(function (e) { if (e.message !== "unauthorized") note("Network error.", "error"); });
+        grid.appendChild(b);
+      });
+    }).catch(function () { grid.innerHTML = '<p class="muted">Could not load media.</p>'; });
+  }
+
+  $("picker-close").addEventListener("click", function () { $("media-picker").hidden = true; });
+  $("media-picker").addEventListener("click", function (e) {
+    if (e.target === this) this.hidden = true;
   });
+
+  /* ---------- theme contrast check (Site > Theme) ---------- */
+
+  function lum(hex) {
+    var c = [1, 3, 5].map(function (i) {
+      var v = parseInt(hex.slice(i, i + 2), 16) / 255;
+      return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+    });
+    return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+  }
+  function ratio(a, b) {
+    var la = lum(a), lb = lum(b);
+    return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
+  }
+
+  function updateContrast() {
+    var note = $("contrast-note");
+    if (!note) return;
+    var val = function (key) {
+      var el = document.querySelector('[data-key="theme.' + key + '"]');
+      return el && /^#[0-9a-fA-F]{6}$/.test(el.value) ? el.value : null;
+    };
+    // fall back to the stylesheet defaults when a token is unset
+    var css = getComputedStyle(document.documentElement);
+    var def = function (name) {
+      var v = css.getPropertyValue(name).trim();
+      var m = v.match(/#([0-9a-fA-F]{6})/);
+      return m ? "#" + m[1] : null;
+    };
+    var lines = [];
+    ["dark", "light"].forEach(function (mode) {
+      var accent = val(mode + ".accent") || def("--accent");
+      var bg = val(mode + ".bg") || def("--bg");
+      var text = val(mode + ".text") || def("--text");
+      if (accent && bg && text) {
+        var rA = ratio(accent, bg), rT = ratio(text, bg);
+        lines.push(mode + ": accent/bg " + rA.toFixed(1) + ":1" +
+          (rA >= 4.5 ? " AA" : rA >= 3 ? " AA-large" : " ✗ low") +
+          " · text/bg " + rT.toFixed(1) + ":1" + (rT >= 4.5 ? " AA" : " ✗ low"));
+      }
+    });
+    note.textContent = lines.join("\n") || "Set a colour to see its contrast rating.";
+  }
 
   $("save-btn").addEventListener("click", save);
 
@@ -757,6 +1227,33 @@
         meta.textContent = fmtSize(f.size);
         info.appendChild(meta);
         card.appendChild(info);
+        // gallery flag + caption — the public gallery reads these
+        var gRow = document.createElement("label");
+        gRow.className = "media-gal";
+        var gCb = document.createElement("input");
+        gCb.type = "checkbox";
+        gCb.checked = !!f.gallery;
+        gRow.appendChild(gCb);
+        gRow.appendChild(document.createTextNode(" Show in gallery"));
+        card.appendChild(gRow);
+        var capIn = document.createElement("input");
+        capIn.type = "text";
+        capIn.className = "media-caption";
+        capIn.placeholder = "Caption (shown on site)";
+        capIn.value = f.caption || "";
+        card.appendChild(capIn);
+        var saveMeta = function () {
+          api("/api/media", {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ name: f.name, gallery: gCb.checked, caption: capIn.value }),
+          }).then(function (r) {
+            if (r.ok) note("Updated " + f.name, "success");
+          }).catch(function () {});
+        };
+        gCb.addEventListener("change", saveMeta);
+        capIn.addEventListener("change", saveMeta);
+
         var acts = document.createElement("div");
         acts.className = "media-acts";
         var copy = document.createElement("button");
@@ -836,6 +1333,39 @@
         em.className = "user-email";
         em.textContent = u.email + (u.email === state.email ? " (you)" : "") + (u.bootstrap ? " (default)" : "");
         row.appendChild(em);
+        var badge = document.createElement("span");
+        badge.className = "role-badge" + (u.role === "owner" ? " owner" : "");
+        badge.textContent = u.role || "editor";
+        row.appendChild(badge);
+        if (u.disabled) {
+          var db = document.createElement("span");
+          db.className = "role-badge disabled";
+          db.textContent = "disabled";
+          row.appendChild(db);
+        }
+        if (u.lastLogin) {
+          var ll = document.createElement("span");
+          ll.className = "muted user-lastlogin";
+          ll.textContent = "last login " + fmtTs(u.lastLogin);
+          row.appendChild(ll);
+        }
+        if (!u.bootstrap && u.email !== state.email && u.role !== "owner") {
+          var tog = document.createElement("button");
+          tog.type = "button";
+          tog.className = "btn btn-outline btn-sm";
+          tog.textContent = u.disabled ? "Enable" : "Disable";
+          tog.addEventListener("click", function () {
+            api("/api/users", {
+              method: "PUT",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ email: u.email, disabled: !u.disabled }),
+            }).then(function (r) { return r.json(); }).then(function (res) {
+              if (res.ok) renderUsers();
+              else note(res.error || "Failed.", "error");
+            }).catch(function (e) { if (e.message !== "unauthorized") note("Network error.", "error"); });
+          });
+          row.appendChild(tog);
+        }
         var pw = document.createElement("input");
         pw.type = "password";
         pw.placeholder = "New password";

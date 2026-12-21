@@ -8,7 +8,7 @@
   <meta name="theme-color" content="#0e0f13" id="meta-theme-color">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/styles.css">
-  <script>(function(){document.documentElement.dataset.theme=localStorage.getItem("theme")||(window.matchMedia&&window.matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");})();</script>
+  <script>(function(){document.documentElement.dataset.theme=localStorage.getItem("bw-admin-theme")||(window.matchMedia&&window.matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");})();</script>
   <script src="/admin.js" defer></script>
 </head>
 <body class="admin-body">
@@ -67,7 +67,11 @@
       <nav class="admin-menu" id="admin-menu" aria-label="Admin sections"></nav>
       <div class="admin-side-foot">
         <p class="admin-user muted" id="admin-user"></p>
-        <button class="btn btn-outline btn-sm" id="logout-btn" type="button">Sign out</button>
+        <div class="admin-foot-actions">
+          <button class="btn btn-ghost btn-sm" id="admin-theme-btn" type="button">Theme</button>
+          <a class="btn btn-ghost btn-sm" href="/" target="_blank" rel="noopener">View site</a>
+          <button class="btn btn-outline btn-sm" id="logout-btn" type="button">Sign out</button>
+        </div>
       </div>
     </aside>
 
@@ -89,8 +93,7 @@
               <button class="btn btn-primary btn-sm" id="save-btn" type="button">Save changes</button>
               <button class="btn btn-outline btn-sm" id="new-btn" type="button" hidden>+ New item</button>
               <button class="btn btn-outline btn-sm danger" id="delete-btn" type="button" hidden>Delete</button>
-              <button class="btn btn-ghost btn-sm" id="restore-btn" type="button">Restore previous</button>
-              <button class="btn btn-ghost btn-sm" id="reset-btn" type="button">Reset to defaults</button>
+              <button class="btn btn-ghost btn-sm" id="history-btn" type="button">History</button>
             </div>
           </div>
         </div>
@@ -121,6 +124,26 @@
 
       <p id="admin-status" class="form-status" role="status" aria-live="polite"></p>
     </main>
+  </div>
+
+  <div id="history-drawer" class="drawer" hidden>
+    <div class="drawer-panel">
+      <div class="drawer-head">
+        <h3>History</h3>
+        <button class="btn btn-ghost btn-sm" id="history-close" type="button">Close</button>
+      </div>
+      <div id="history-body" class="drawer-body"></div>
+    </div>
+  </div>
+
+  <div id="media-picker" class="drawer" hidden>
+    <div class="drawer-panel">
+      <div class="drawer-head">
+        <h3>Choose an image</h3>
+        <button class="btn btn-ghost btn-sm" id="picker-close" type="button">Close</button>
+      </div>
+      <div id="picker-grid" class="picker-grid"></div>
+    </div>
   </div>
 </body>
 </html>

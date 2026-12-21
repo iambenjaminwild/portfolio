@@ -113,6 +113,16 @@ export async function onRequestPost(context) {
     return json({ error: "Invalid email or password." }, 401);
   }
   if (rlKey && env.CMS) await env.CMS.delete(rlKey);
+  // record last login + reject disabled accounts
+  const users = await getUsers(env);
+  const u = users.find(x => x.email.toLowerCase() === email.toLowerCase());
+  if (u && u.disabled) {
+    return json({ error: "This account has been disabled." }, 403);
+  }
+  if (u) {
+    u.lastLogin = Date.now();
+    await saveUsers(env, users);
+  }
   const token = await signSession(email, env);
   return json({ ok: true, email }, 200, { "Set-Cookie": sessionCookie(token) });
 }

@@ -29,11 +29,26 @@ async function readAll(env, origin) {
   return out;
 }
 
+const MAX_REVS = 10;
+
 export async function onRequestGet(context) {
-  if (!(await sessionEmail(context.request, context.env))) {
+  const { env, request } = context;
+  if (!(await sessionEmail(request, env))) {
     return Response.json({ error: "Unauthorized" }, { status: 401 });
   }
-  return Response.json(await readAll(context.env, context.request.url));
+  const u = new URL(request.url);
+  const revKey = u.searchParams.get("revs");
+  if (revKey) {
+    if (!VALID_KEYS.includes(revKey)) {
+      return Response.json({ error: "Unknown key" }, { status: 400 });
+    }
+    const raw = env.CMS ? await env.CMS.get("revs:" + revKey) : null;
+    let revs = [];
+    try { revs = raw ? JSON.parse(raw) : []; } catch {}
+    // newest first; data omitted from the list to keep it light
+    return Response.json({ revs: revs.map(r => ({ ts: r.ts })) });
+  }
+  return Response.json(await readAll(env, request.url));
 }
 
 const SHAPES = {
@@ -62,12 +77,28 @@ export async function onRequestPut(context) {
     return Response.json({ error: "Unknown key" }, { status: 400 });
   }
 
-  // restore the previous revision: PUT { key, restore: true }
-  if (body.restore === true) {
-    const rev = await env.CMS.get("rev:" + body.key);
-    if (rev === null) return Response.json({ error: "No previous version." }, { status: 404 });
-    await env.CMS.put("content:" + body.key, rev);
-    await env.CMS.delete("rev:" + body.key);
+  // restore a revision: PUT { key, restore: <timestamp> } (or "latest")
+  if (body.restore !== undefined && body.restore !== false) {
+    const raw = env.CMS ? await env.CMS.get("revs:" + body.key) : null;
+    let revs = [];
+    try { revs = raw ? JSON.parse(raw) : []; } catch {}
+    // legacy single-revision key still honoured
+    if (!revs.length) {
+      const legacy = await env.CMS.get("rev:" + body.key);
+      if (legacy === null) return Response.json({ error: "No previous version." }, { status: 404 });
+      await env.CMS.put("content:" + body.key, legacy);
+      await env.CMS.delete("rev:" + body.key);
+      return Response.json({ ok: true, restored: true });
+    }
+    const want = body.restore === true || body.restore === "latest"
+      ? revs[0]
+      : revs.find(r => r.ts === Number(body.restore));
+    if (!want) return Response.json({ error: "Revision not found." }, { status: 404 });
+    await env.CMS.put("content:" + body.key, want.data);
+    // drop the restored rev and anything older — the timeline moves forward
+    const next = revs.filter(r => r.ts > want.ts);
+    if (next.length) await env.CMS.put("revs:" + body.key, JSON.stringify(next));
+    else await env.CMS.delete("revs:" + body.key);
     return Response.json({ ok: true, restored: true });
   }
 
@@ -82,9 +113,16 @@ export async function onRequestPut(context) {
   if (serialised.length > MAX_CONTENT_BYTES) {
     return Response.json({ error: "Content too large (max 512KB)." }, { status: 400 });
   }
-  // keep one rolling revision so the last save can be undone
+  // keep up to MAX_REVS timestamped snapshots so saves can be undone
   const prev = await env.CMS.get("content:" + body.key);
-  if (prev !== null) await env.CMS.put("rev:" + body.key, prev);
+  if (prev !== null) {
+    const raw = await env.CMS.get("revs:" + body.key);
+    let revs = [];
+    try { revs = raw ? JSON.parse(raw) : []; } catch {}
+    revs.unshift({ ts: Date.now(), data: prev });
+    if (revs.length > MAX_REVS) revs.length = MAX_REVS;
+    await env.CMS.put("revs:" + body.key, JSON.stringify(revs));
+  }
   await env.CMS.put("content:" + body.key, serialised);
   return Response.json({ ok: true });
 }
