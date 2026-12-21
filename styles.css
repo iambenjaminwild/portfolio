@@ -1300,3 +1300,48 @@ button.btn[disabled] { opacity: 0.6; cursor: not-allowed; transform: none; }
 
 .admin-card-spaced { margin-top: 1.5rem; }
 .admin-card-h3 { margin-top: 0; }
+
+/* ---------- admin extras ---------- */
+.btn-ghost {
+  background: none;
+  border: none;
+  color: var(--muted);
+  cursor: pointer;
+  padding: 0.5rem 0.65rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.85rem;
+  transition: color 0.15s ease;
+}
+.btn-ghost:hover { color: var(--text); }
+
+.img-preview {
+  display: block;
+  max-width: 11rem;
+  max-height: 7rem;
+  object-fit: cover;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  margin-top: 0.5rem;
+}
+
+.media-empty { grid-column: 1 / -1; }
+
+.file-btn { cursor: pointer; }
+#media-file-name { font-size: 0.85rem; max-width: 16rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+#dash-note a { color: var(--accent); }
+
+.tile-badge {
+  position: absolute;
+  top: 0.75rem;
+  left: 0.75rem;
+  z-index: 2;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 0.28rem 0.6rem;
+  border-radius: 999px;
+}

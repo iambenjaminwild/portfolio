@@ -76,6 +76,7 @@
         <h2>Dashboard</h2>
         <div id="dash-stats" class="dash-grid"></div>
         <p class="muted" id="dash-note"></p>
+        <div class="admin-form-actions" id="dash-actions"></div>
       </div>
 
       <div id="view-editor" class="admin-view" hidden>
@@ -88,6 +89,8 @@
               <button class="btn btn-primary btn-sm" id="save-btn" type="button">Save changes</button>
               <button class="btn btn-outline btn-sm" id="new-btn" type="button" hidden>+ New item</button>
               <button class="btn btn-outline btn-sm danger" id="delete-btn" type="button" hidden>Delete</button>
+              <button class="btn btn-ghost btn-sm" id="restore-btn" type="button">Restore previous</button>
+              <button class="btn btn-ghost btn-sm" id="reset-btn" type="button">Reset to defaults</button>
             </div>
           </div>
         </div>
@@ -96,7 +99,9 @@
       <div id="view-media" class="admin-view" hidden>
         <h2>Media library</h2>
         <div class="media-upload">
-          <input type="file" id="media-file" accept="image/*">
+          <label class="btn btn-outline btn-sm file-btn" for="media-file">Choose image</label>
+          <input type="file" id="media-file" accept="image/*" hidden>
+          <span class="muted" id="media-file-name">No file chosen</span>
           <button class="btn btn-primary btn-sm" id="media-upload-btn" type="button">Upload image</button>
           <p class="muted" id="media-note">Images are served from /api/media/&lt;name&gt; — use that URL in work items and gallery.</p>
         </div>

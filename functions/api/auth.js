@@ -72,26 +72,53 @@ export async function onRequestPost(context) {
     const users = await getUsers(env);
     const i = users.findIndex(u => u.email.toLowerCase() === email.toLowerCase());
     const hash = await hashPassword(password);
-    if (i >= 0) users[i].hash = hash;
-    else users.push({ email, hash, created: Date.now() });
+    if (i >= 0) {
+      users[i].hash = hash;
+      users[i].pwAt = Date.now(); // revoke their existing sessions
+    } else {
+      users.push({
+        email, hash,
+        role: users.length ? "editor" : "owner",
+        created: Date.now(),
+        pwAt: Date.now(),
+      });
+    }
     await saveUsers(env, users);
     await env.CMS.delete("reset:" + token);
     return json({ ok: true });
   }
 
   /* ---- normal login ---- */
+  // basic brute-force throttle: max 8 attempts / 10 min per IP.
+  // CF-Connecting-IP is always set in production; when absent (local
+  // dev) the throttle is skipped so devs can't lock themselves out.
+  const host = new URL(request.url).hostname;
+  const isLocal = host === "localhost" || host === "127.0.0.1";
+  const ip = request.headers.get("CF-Connecting-IP");
+  const rlKey = !isLocal && ip ? "rl:" + ip : null;
+  if (rlKey && env.CMS) {
+    const tries = Number(await env.CMS.get(rlKey) || "0");
+    if (tries >= 8) {
+      return json({ error: "Too many attempts — try again in a few minutes." }, 429);
+    }
+  }
   const email = (body.email || "").toString().trim().toLowerCase();
   const password = (body.password || "").toString();
   if (!EMAIL_RE.test(email) || !password ||
       !(await checkCredentials(env, email, password))) {
+    if (rlKey && env.CMS) {
+      const tries = Number(await env.CMS.get(rlKey) || "0");
+      await env.CMS.put(rlKey, String(tries + 1), { expirationTtl: 600 });
+    }
     return json({ error: "Invalid email or password." }, 401);
   }
-  const token = await signSession(email, env.ADMIN_PASSWORD);
+  if (rlKey && env.CMS) await env.CMS.delete(rlKey);
+  const token = await signSession(email, env);
   return json({ ok: true, email }, 200, { "Set-Cookie": sessionCookie(token) });
 }
 
 export async function onRequestGet(context) {
-  const email = await sessionEmail(context.request, context.env.ADMIN_PASSWORD);
+  const email = await sessionEmail(context.request, context.env);
   return json({ authenticated: !!email, email });
 }
 

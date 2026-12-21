@@ -13,6 +13,7 @@ export async function onRequestGet(context) {
     headers: {
       "Content-Type": metadata?.type || "application/octet-stream",
       "Cache-Control": "public, max-age=86400",
+      "X-Content-Type-Options": "nosniff",
     },
   });
 }

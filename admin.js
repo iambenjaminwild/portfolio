@@ -71,10 +71,12 @@
         { key: "outcome", label: "Outcome (one result)", type: "textarea" },
         { key: "tags", label: "Tags (comma separated)", type: "csv" },
         { key: "image", label: "Image path or /api/media/ URL", type: "text" },
+        { key: "imageAlt", label: "Image alt text", type: "text" },
         { key: "srcset", label: "Image srcset", type: "text" },
         { key: "github", label: "GitHub URL", type: "text" },
         { key: "live", label: "Live URL", type: "text" },
         { key: "page", label: "Detail page (e.g. /uq)", type: "text" },
+        { key: "featured", label: "Featured (shows a badge)", type: "checkbox" },
         { key: "draft", label: "Draft (hidden)", type: "checkbox" },
       ],
     },
@@ -114,8 +116,10 @@
       fields: [
         { key: "title", label: "Title", type: "text" },
         { key: "date", label: "Date (e.g. Jan 2026)", type: "text" },
+        { key: "slug", label: "Slug (optional)", type: "text" },
         { key: "excerpt", label: "Excerpt", type: "textarea" },
         { key: "body", label: "Post body", type: "textarea", rows: 10 },
+        { key: "draft", label: "Draft (hidden)", type: "checkbox" },
       ],
     },
   };
@@ -132,13 +136,20 @@
     { id: "users", label: "Users" },
   ];
 
-  var state = { data: null, view: null, sel: null, email: null };
+  var state = { data: null, view: null, sel: null, email: null, editing: false, dirty: false, mediaNames: [] };
   var $ = function (id) { return document.getElementById(id); };
 
   function note(msg, cls) {
     var s = $("admin-status");
     s.textContent = msg;
     s.className = "form-status " + (cls || "");
+  }
+
+  function markDirty() { state.dirty = true; }
+  function confirmDiscard() {
+    if (state.dirty && !confirm("Discard unsaved changes?")) return false;
+    state.dirty = false;
+    return true;
   }
 
   function api(path, opts) {
@@ -287,7 +298,11 @@
       b.className = "menu-btn";
       b.dataset.view = m.id;
       b.textContent = m.label;
-      b.addEventListener("click", function () { showView(m.id); });
+      b.addEventListener("click", function () {
+        if (b.dataset.view === state.view) return;
+        if (!confirmDiscard()) return;
+        showView(m.id);
+      });
       nav.appendChild(b);
     });
   }
@@ -295,6 +310,7 @@
   function showView(view) {
     state.view = view;
     state.sel = null;
+    state.editing = false;
     document.querySelectorAll(".admin-view").forEach(function (v) { v.hidden = true; });
     document.querySelectorAll(".menu-btn").forEach(function (b) {
       b.classList.toggle("active", b.dataset.view === view);
@@ -346,9 +362,32 @@
         c.querySelector("span").textContent = s[0];
         g.appendChild(c);
       });
-      $("dash-note").textContent =
+      $("dash-note").innerHTML =
         "Availability: " + ((d.site && d.site.availability) || "Available on request") +
-        " — edit under Site.";
+        ' — edit under <a href="/admin?tab=site">Site</a>.';
+      var acts = $("dash-actions");
+      if (acts && !acts.dataset.built) {
+        acts.dataset.built = "1";
+        var ex = document.createElement("button");
+        ex.type = "button";
+        ex.className = "btn btn-outline btn-sm";
+        ex.textContent = "Export all content (JSON)";
+        ex.addEventListener("click", function () {
+          var blob = new Blob([JSON.stringify(state.data, null, 2)], { type: "application/json" });
+          var a = document.createElement("a");
+          a.href = URL.createObjectURL(blob);
+          a.download = "portfolio-content-" + new Date().toISOString().slice(0, 10) + ".json";
+          a.click();
+          URL.revokeObjectURL(a.href);
+        });
+        acts.appendChild(ex);
+        var view = document.createElement("a");
+        view.className = "btn btn-outline btn-sm";
+        view.href = "/";
+        view.target = "_blank";
+        view.textContent = "View live site";
+        acts.appendChild(view);
+      }
     }
     extra.catch(function () { draw(); });
   }
@@ -388,7 +427,13 @@
       b.type = "button";
       b.className = "admin-item" + (i === state.sel ? " active" : "");
       b.textContent = it[sec.titleKey] || "(untitled)";
-      b.addEventListener("click", function () { state.sel = i; renderList(); renderForm(); });
+      b.addEventListener("click", function () {
+        if (i === state.sel) return;
+        if (!confirmDiscard()) return;
+        state.sel = i;
+        renderList();
+        renderForm();
+      });
       list.appendChild(b);
     });
     if (sec.extras) {
@@ -396,7 +441,13 @@
       ex.type = "button";
       ex.className = "admin-item" + (state.sel === "extras" ? " active" : "");
       ex.textContent = "Education & tools";
-      ex.addEventListener("click", function () { state.sel = "extras"; renderList(); renderForm(); });
+      ex.addEventListener("click", function () {
+        if (state.sel === "extras") return;
+        if (!confirmDiscard()) return;
+        state.sel = "extras";
+        renderList();
+        renderForm();
+      });
       list.appendChild(ex);
     }
   }
@@ -417,7 +468,7 @@
       else if (f.type === "edu") value = Array.isArray(value) ? value.map(function (e) {
         return [e.title, e.org, e.dates].filter(Boolean).join(" — ");
       }).join("\n") : "";
-      else el.value = value || "";
+      el.value = value || "";
     } else {
       el = document.createElement("input");
       el.type = f.type === "checkbox" ? "checkbox" : "text";
@@ -439,6 +490,20 @@
     el.dataset.key = f.key;
     el.dataset.ftype = f.type;
     wrap.appendChild(el);
+    if (f.key === "image" || f.key === "src") {
+      var pv = document.createElement("img");
+      pv.className = "img-preview";
+      pv.alt = "";
+      pv.hidden = true;
+      var sync = function () {
+        var u = el.value.trim();
+        pv.hidden = !u;
+        if (u) pv.src = u;
+      };
+      el.addEventListener("input", sync);
+      sync();
+      wrap.appendChild(pv);
+    }
     return wrap;
   }
 
@@ -450,6 +515,8 @@
     $("new-btn").hidden = !!sec.single;
 
     if (sec.single) {
+      state.editing = true;
+      $("save-btn").hidden = false;
       var obj = state.data[state.view] || {};
       (sec.groups || [{ title: null, fields: sec.fields }]).forEach(function (g) {
         if (g.title) {
@@ -465,15 +532,21 @@
       return;
     }
     if (state.sel === "extras") {
+      state.editing = true;
+      $("save-btn").hidden = false;
       (sec.extras || []).forEach(function (f) {
         form.appendChild(fieldEl(f, (state.data[state.view] || {})[f.key]));
       });
       return;
     }
     if (state.sel === null) {
+      state.editing = false;
+      $("save-btn").hidden = true;
       form.innerHTML = '<p class="muted">Select an item, or create a new one.</p>';
       return;
     }
+    state.editing = true;
+    $("save-btn").hidden = false;
     var it = items()[state.sel] || {};
     sec.fields.forEach(function (f) { form.appendChild(fieldEl(f, it[f.key])); });
     $("delete-btn").hidden = false;
@@ -498,11 +571,17 @@
 
   function save() {
     var sec = SECTION_DEFS[state.view];
+    if (!sec.single && !state.editing) {
+      note("Select an item or create a new one first.", "error");
+      return;
+    }
+    var btn = $("save-btn");
+    btn.disabled = true;
     note("Saving…");
+    var wasNew = state.sel === null;
     var data = state.data[state.view];
     if (sec.single) {
       data = collect();
-      state.data[state.view] = data;
     } else if (sec.object) {
       data = Object.assign({}, data);
       if (state.sel === "extras") {
@@ -510,28 +589,85 @@
         (sec.extras || []).forEach(function (f) {
           data[f.key] = vals[f.key] || [];
         });
-      } else if (state.sel !== null) {
+      } else if (state.sel === null) {
+        data[sec.object] = (data[sec.object] || []).concat([collect()]);
+      } else {
         data[sec.object] = (data[sec.object] || []).slice();
         data[sec.object][state.sel] = collect();
       }
-      state.data[state.view] = data;
     } else {
       data = (data || []).slice();
       if (state.sel === null) data.push(collect());
       else data[state.sel] = collect();
-      state.data[state.view] = data;
     }
     api("/api/cms", {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ key: state.view, data: data }),
     }).then(function (r) {
-      if (r.ok) { note("Saved — live on the site within seconds.", "success"); renderList(); }
-      else note("Save failed.", "error");
+      btn.disabled = false;
+      if (!r.ok) { note("Save failed — your changes are still in the form.", "error"); return; }
+      // commit only after the server confirms
+      state.data[state.view] = data;
+      state.dirty = false;
+      if (wasNew && !sec.single && state.sel !== "extras") {
+        var arr = sec.object ? data[sec.object] : data;
+        state.sel = arr.length - 1;
+      }
+      var t = new Date();
+      var hh = String(t.getHours()).padStart(2, "0");
+      var mm = String(t.getMinutes()).padStart(2, "0");
+      note("Saved at " + hh + ":" + mm + " — live within seconds.", "success");
+      renderList();
+      renderForm();
     }).catch(function (e) {
-      if (e.message !== "unauthorized") note("Network error.", "error");
+      btn.disabled = false;
+      if (e.message !== "unauthorized") note("Network error — changes not saved.", "error");
     });
   }
+
+  $("item-form").addEventListener("input", markDirty);
+  $("item-form").addEventListener("change", markDirty);
+  window.addEventListener("beforeunload", function (e) {
+    if (state.dirty) e.preventDefault();
+  });
+
+  $("restore-btn").addEventListener("click", function () {
+    var sec = SECTION_DEFS[state.view];
+    if (!sec) return;
+    if (!confirmDiscard()) return;
+    api("/api/cms", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ key: state.view, restore: true }),
+    }).then(function (r) { return r.json(); }).then(function (d) {
+      if (!d.ok) { note(d.error || "Nothing to restore.", "error"); return; }
+      note("Restored the previous version.", "success");
+      return api("/api/cms").then(function (r2) { return r2.json(); }).then(function (data) {
+        state.data = data;
+        renderList();
+        renderForm();
+      });
+    }).catch(function (e) { if (e.message !== "unauthorized") note("Network error.", "error"); });
+  });
+
+  $("reset-btn").addEventListener("click", function () {
+    var sec = SECTION_DEFS[state.view];
+    if (!sec) return;
+    if (!confirm('Reset "' + sec.label + '" to the built-in defaults? Your saved changes for this section will be removed.')) return;
+    api("/api/cms?key=" + encodeURIComponent(state.view), { method: "DELETE" })
+      .then(function (r) {
+        if (!r.ok) { note("Reset failed.", "error"); return; }
+        note("Reset to defaults.", "success");
+        return api("/api/cms").then(function (r2) { return r2.json(); }).then(function (data) {
+          state.data = data;
+          state.dirty = false;
+          renderList();
+          renderForm();
+        });
+      })
+      .catch(function (e) { if (e.message !== "unauthorized") note("Network error.", "error"); });
+  });
 
   $("save-btn").addEventListener("click", save);
 
@@ -539,10 +675,12 @@
     var sec = SECTION_DEFS[state.view];
     if (!sec || sec.single) return;
     state.sel = null;
+    state.editing = true;
     renderList();
     var form = $("item-form");
     form.innerHTML = "";
     sec.fields.forEach(function (f) { form.appendChild(fieldEl(f, undefined)); });
+    $("save-btn").hidden = false;
     $("delete-btn").hidden = true;
     note("Fill in the fields, then Save to create the item.");
   });
@@ -550,6 +688,9 @@
   $("delete-btn").addEventListener("click", function () {
     var sec = SECTION_DEFS[state.view];
     if (!sec || state.sel === null || state.sel === "extras" || sec.single) return;
+    var it = items()[state.sel] || {};
+    var label = it[sec.titleKey] || ("item " + (state.sel + 1));
+    if (!confirm('Delete "' + label + '"? This cannot be undone.')) return;
     var arr = items().slice();
     arr.splice(state.sel, 1);
     var data = state.data[state.view];
@@ -565,7 +706,14 @@
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ key: state.view, data: data }),
     }).then(function (r) {
-      if (r.ok) { note("Deleted.", "success"); state.sel = null; renderList(); renderForm(); }
+      if (r.ok) {
+        note("Deleted.", "success");
+        state.sel = null;
+        state.editing = false;
+        state.dirty = false;
+        renderList();
+        renderForm();
+      }
       else note("Delete failed.", "error");
     }).catch(function (e) {
       if (e.message !== "unauthorized") note("Network error.", "error");
@@ -581,11 +729,12 @@
 
   function renderMedia() {
     var grid = $("media-grid");
-    grid.innerHTML = '<p class="muted">Loading…</p>';
+    grid.innerHTML = '<p class="muted media-empty">Loading…</p>';
     api("/api/media").then(function (r) { return r.json(); }).then(function (d) {
       grid.innerHTML = "";
+      state.mediaNames = d.files.map(function (f) { return f.name; });
       if (!d.files.length) {
-        grid.innerHTML = '<p class="muted">No uploads yet — images you upload here can be used in work items, gallery and blog.</p>';
+        grid.innerHTML = '<p class="muted media-empty">No uploads yet — images you upload here can be used in work items, gallery and blog.</p>';
         return;
       }
       d.files.forEach(function (f) {
@@ -625,6 +774,7 @@
         del.className = "btn btn-outline btn-sm danger";
         del.textContent = "Delete";
         del.addEventListener("click", function () {
+          if (!confirm('Delete "' + f.name + '"? Anything using this image will show a broken image.')) return;
           api("/api/media?name=" + encodeURIComponent(f.name), { method: "DELETE" })
             .then(function () { note("Deleted " + f.name, "success"); renderMedia(); })
             .catch(function (e) { if (e.message !== "unauthorized") note("Delete failed.", "error"); });
@@ -634,23 +784,36 @@
         grid.appendChild(card);
       });
     }).catch(function (e) {
-      if (e.message !== "unauthorized") grid.innerHTML = '<p class="muted">Could not load media.</p>';
+      if (e.message !== "unauthorized") grid.innerHTML = '<p class="muted media-empty">Could not load media.</p>';
     });
   }
+
+  $("media-file").addEventListener("change", function () {
+    var f = this.files && this.files[0];
+    $("media-file-name").textContent = f ? f.name : "No file chosen";
+  });
 
   $("media-upload-btn").addEventListener("click", function () {
     var input = $("media-file");
     var file = input.files && input.files[0];
     if (!file) { note("Choose an image first.", "error"); return; }
+    var safeName = file.name.toLowerCase().replace(/[^a-z0-9._-]/g, "-");
+    if (state.mediaNames.indexOf(safeName) >= 0 &&
+        !confirm('"' + safeName + '" already exists — overwrite it?')) return;
     note("Uploading…");
     var reader = new FileReader();
     reader.onload = function () {
       api("/api/media", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name: file.name.toLowerCase(), type: file.type, data: reader.result }),
+        body: JSON.stringify({ name: safeName, type: file.type, data: reader.result }),
       }).then(function (r) { return r.json(); }).then(function (d) {
-        if (d.ok) { note("Uploaded " + d.url, "success"); input.value = ""; renderMedia(); }
+        if (d.ok) {
+          note("Uploaded " + d.url, "success");
+          input.value = "";
+          $("media-file-name").textContent = "No file chosen";
+          renderMedia();
+        }
         else note(d.error || "Upload failed.", "error");
       }).catch(function (e) {
         if (e.message !== "unauthorized") note("Network error.", "error");
@@ -699,6 +862,7 @@
           del.className = "btn btn-outline btn-sm danger";
           del.textContent = "Remove";
           del.addEventListener("click", function () {
+            if (!confirm("Remove " + u.email + "? They will no longer be able to sign in.")) return;
             api("/api/users?email=" + encodeURIComponent(u.email), { method: "DELETE" })
               .then(function (r) { return r.json(); }).then(function (res) {
                 note(res.ok ? "Removed " + u.email : (res.error || "Failed."), res.ok ? "success" : "error");

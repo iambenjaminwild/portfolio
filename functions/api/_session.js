@@ -18,18 +18,29 @@ async function hmacKey(secret) {
   );
 }
 
-/* ---------- sessions (payload = exp|email, HMAC-signed) ---------- */
+/* ---------- sessions (payload = exp|iat|email, HMAC-signed) ---------- */
 
-export async function signSession(email, secret) {
-  const exp = Date.now() + MAX_AGE * 1000;
-  const payload = `${exp}|${email}`;
-  const key = await hmacKey(secret);
+// Dedicated signing secret; falls back to ADMIN_PASSWORD so older
+// deployments keep working until SESSION_SECRET is set.
+function sessionSecret(env) {
+  return env.SESSION_SECRET || env.ADMIN_PASSWORD || "";
+}
+
+export async function signSession(email, env) {
+  const iat = Date.now();
+  const exp = iat + MAX_AGE * 1000;
+  const payload = `${exp}|${iat}|${email}`;
+  const key = await hmacKey(sessionSecret(env));
   const sig = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(payload));
   return `${b64url(new TextEncoder().encode(payload))}.${b64url(sig)}`;
 }
 
-// Returns the session email or null.
-export async function sessionEmail(request, secret) {
+// Returns the session email or null. Verifies signature + expiry, that the
+// user still exists, and that their password wasn't changed after the
+// session was issued (deleting a user or changing their password revokes
+// their sessions immediately).
+export async function sessionEmail(request, env) {
+  const secret = sessionSecret(env);
   if (!secret) return null;
   const cookie = request.headers.get("Cookie") || "";
   const m = cookie.match(new RegExp("(?:^|;\\s*)" + COOKIE + "=([^;]+)"));
@@ -38,13 +49,24 @@ export async function sessionEmail(request, secret) {
   if (!payloadB64 || !sig) return null;
   try {
     const payload = new TextDecoder().decode(unb64(payloadB64));
-    const [expStr, email] = payload.split("|");
-    if (Number(expStr) < Date.now()) return null;
+    const parts = payload.split("|");
+    const email = parts.slice(2).join("|");
+    if (!email || Number(parts[0]) < Date.now()) return null;
     const key = await hmacKey(secret);
     const ok = await crypto.subtle.verify(
       "HMAC", key, unb64(sig), new TextEncoder().encode(payload)
     );
-    return ok ? email : null;
+    if (!ok) return null;
+    const iat = Number(parts[1]) || 0;
+    const users = await getUsers(env);
+    if (!users.length) {
+      // bootstrap mode — only the default admin may hold a session
+      return email === DEFAULT_EMAIL ? email : null;
+    }
+    const u = users.find(x => x.email.toLowerCase() === email.toLowerCase());
+    if (!u) return null;
+    if (u.pwAt && iat < u.pwAt) return null;
+    return email;
   } catch {
     return null;
   }

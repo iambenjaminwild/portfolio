@@ -8,9 +8,30 @@ function json(body, status = 200) {
 }
 const MAX_BYTES = 8 * 1024 * 1024; // 8MB decoded
 const NAME_RE = /^[a-zA-Z0-9][a-zA-Z0-9._-]{0,120}$/;
+// SVG is excluded: it can carry script and is served from this domain.
+const ALLOWED_TYPES = {
+  "image/png": [[0x89, 0x50, 0x4e, 0x47]],
+  "image/jpeg": [[0xff, 0xd8, 0xff]],
+  "image/gif": [[0x47, 0x49, 0x46, 0x38]],
+  "image/webp": [[0x52, 0x49, 0x46, 0x46]], // RIFF....WEBP checked at 8..12
+  "image/avif": null, // checked via "ftyp" brand at bytes 4..8
+};
+
+function sniffOk(type, bytes) {
+  if (type === "image/avif") {
+    return bytes.length > 12 &&
+      String.fromCharCode(...bytes.slice(4, 8)) === "ftyp";
+  }
+  const sig = ALLOWED_TYPES[type][0];
+  for (let i = 0; i < sig.length; i++) if (bytes[i] !== sig[i]) return false;
+  if (type === "image/webp") {
+    return String.fromCharCode(...bytes.slice(8, 12)) === "WEBP";
+  }
+  return true;
+}
 
 async function authed(context) {
-  return await sessionEmail(context.request, context.env.ADMIN_PASSWORD);
+  return await sessionEmail(context.request, context.env);
 }
 
 export async function onRequestGet(context) {
@@ -36,11 +57,23 @@ export async function onRequestPost(context) {
   const data = (body.data || "").toString();
   const type = (body.type || "application/octet-stream").toString();
   if (!NAME_RE.test(name)) return json({ error: "Invalid file name." }, 400);
-  if (!/^image\//.test(type)) return json({ error: "Only image uploads are allowed." }, 400);
+  if (!ALLOWED_TYPES[type]) {
+    return json({ error: "Only PNG, JPEG, GIF, WebP or AVIF images are allowed." }, 400);
+  }
   // data may arrive as a data URL or raw base64
   const b64 = data.includes(",") ? data.split(",")[1] : data;
   const approxBytes = Math.floor(b64.length * 3 / 4);
   if (approxBytes > MAX_BYTES) return json({ error: "File too large (max 8MB)." }, 400);
+  // validate the actual bytes, not the browser-supplied MIME
+  let head;
+  try {
+    head = Uint8Array.from(atob(b64.slice(0, 24)), c => c.charCodeAt(0));
+  } catch {
+    return json({ error: "Invalid file data." }, 400);
+  }
+  if (!sniffOk(type, head)) {
+    return json({ error: "File contents do not match the declared image type." }, 400);
+  }
   await context.env.CMS.put("media:" + name, b64, {
     metadata: { type, size: approxBytes, uploaded: Date.now() },
   });

@@ -231,7 +231,7 @@
       img.srcset = p.srcset;
       img.sizes = "(min-width: 640px) 550px, 92vw";
     }
-    img.alt = p.title + " screenshot";
+    img.alt = p.imageAlt || p.title + " screenshot";
     img.width = 1200;
     img.height = 750;
     img.loading = i === 0 ? "eager" : "lazy";
@@ -243,6 +243,13 @@
     cap.className = "tile-caption";
     cap.textContent = p.title;
     media.appendChild(cap);
+
+    if (p.featured) {
+      var badge = document.createElement("span");
+      badge.className = "tile-badge";
+      badge.textContent = "Featured";
+      media.appendChild(badge);
+    }
 
     btn.appendChild(media);
     tile.appendChild(btn);
@@ -576,6 +583,7 @@
   if (postList) {
     fetchContent("posts", "posts.json")
       .then(function (posts) {
+        if (Array.isArray(posts)) posts = posts.filter(function (p) { return !p.draft; });
         if (!Array.isArray(posts) || !posts.length) {
           postList.innerHTML = '<p class="noscript-projects">No posts yet — check back soon.</p>';
           return;
