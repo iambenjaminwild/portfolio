@@ -141,3 +141,23 @@ export async function checkCredentials(env, email, password) {
 }
 
 export const VALID_KEYS = ["site", "pages", "experience", "projects", "gallery", "posts"];
+
+// content shapes — object docs get repo defaults merged under KV data
+// so keys added later (nav, footer, theme…) populate on old saves
+export const DOC_SHAPES = {
+  site: "object",
+  pages: "object",
+  experience: "object",
+  projects: "array",
+  gallery: "array",
+  posts: "array",
+};
+
+export const DOC_FALLBACKS = {
+  site: "/site.json",
+  pages: "/pages.json",
+  experience: "/experience.json",
+  projects: "/projects.json",
+  gallery: "/gallery.json",
+  posts: "/posts.json",
+};

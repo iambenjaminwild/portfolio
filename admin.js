@@ -815,6 +815,14 @@
         obj.theme.dark = Object.assign({}, DEFAULT_THEME.dark, obj.theme.dark || {});
         obj.theme.light = Object.assign({}, DEFAULT_THEME.light, obj.theme.light || {});
       }
+      if (state.view === "pages" && obj.sections && !Array.isArray(obj.sections)) {
+        // back-compat: old saves stored sections as a { id: bool } map
+        obj = Object.assign({}, obj);
+        var oldMap = obj.sections, heads = obj.headings || {};
+        obj.sections = Object.keys(oldMap).map(function (id) {
+          return { id: id, visible: !!oldMap[id], title: heads[id] || "" };
+        });
+      }
       (sec.groups || [{ title: null, fields: sec.fields }]).forEach(function (g) {
         if (g.title) {
           var h = document.createElement("h3");

@@ -1,30 +1,24 @@
 // GET /api/cms -> all content (requires session). PUT { key, data } -> save to KV.
-import { sessionEmail, VALID_KEYS } from "./_session.js";
-
-const FALLBACKS = {
-  site: "/site.json",
-  pages: "/pages.json",
-  experience: "/experience.json",
-  projects: "/projects.json",
-  gallery: "/gallery.json",
-  posts: "/posts.json",
-};
+import { sessionEmail, VALID_KEYS, DOC_SHAPES, DOC_FALLBACKS } from "./_session.js";
 
 async function readAll(env, origin) {
   const out = {};
   for (const key of VALID_KEYS) {
     const raw = env.CMS ? await env.CMS.get("content:" + key) : null;
-    if (raw !== null) {
-      out[key] = JSON.parse(raw);
+    let base = null;
+    try {
+      const res = await env.ASSETS.fetch(new URL(DOC_FALLBACKS[key], origin));
+      base = res.ok ? await res.json() : null;
+    } catch {}
+    if (raw === null) {
+      out[key] = base;
       continue;
     }
-    // Fall back to the static JSON defaults shipped with the site.
-    try {
-      const res = await env.ASSETS.fetch(new URL(FALLBACKS[key], origin));
-      out[key] = res.ok ? await res.json() : null;
-    } catch {
-      out[key] = null;
-    }
+    const kv = JSON.parse(raw);
+    // object docs merge over repo defaults so newer keys still populate
+    out[key] = DOC_SHAPES[key] === "object" && base && typeof base === "object" && !Array.isArray(base)
+      ? Object.assign({}, base, kv)
+      : kv;
   }
   return out;
 }
@@ -51,14 +45,6 @@ export async function onRequestGet(context) {
   return Response.json(await readAll(env, request.url));
 }
 
-const SHAPES = {
-  site: "object",
-  pages: "object",
-  experience: "object",
-  projects: "array",
-  gallery: "array",
-  posts: "array",
-};
 const MAX_CONTENT_BYTES = 512 * 1024;
 
 export async function onRequestPut(context) {
@@ -102,7 +88,7 @@ export async function onRequestPut(context) {
     return Response.json({ ok: true, restored: true });
   }
 
-  const expected = SHAPES[body.key];
+  const expected = DOC_SHAPES[body.key];
   const actual = Array.isArray(body.data) ? "array" : typeof body.data;
   if (body.data === null || actual !== expected) {
     return Response.json(
